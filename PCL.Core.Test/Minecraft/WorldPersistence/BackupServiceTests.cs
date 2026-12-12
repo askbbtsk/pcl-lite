@@ -232,6 +232,44 @@ public sealed class BackupServiceTests
     }
 
     [TestMethod]
+    public void InterruptedWorldRestore_IsFoundFromSavesDirectoryAfterOriginalWasMoved()
+    {
+        var saves = Path.Combine(_root, "saves");
+        var target = Path.Combine(saves, "My World");
+        Directory.CreateDirectory(target);
+        Write(Path.Combine(target, "level.dat"), "original-world");
+        var rollback = Path.Combine(saves, ".My World.restore-rollback-" + Guid.NewGuid().ToString("N"));
+        Directory.Move(target, rollback);
+        var stage = Path.Combine(saves, ".My World.restore-stage-" + Guid.NewGuid().ToString("N"));
+        Write(Path.Combine(stage, "level.dat"), "partial-restored-world");
+
+        WorldBackupService.RecoverInterruptedRestoresInDirectory(saves);
+
+        Assert.AreEqual("original-world", File.ReadAllText(Path.Combine(target, "level.dat")));
+        Assert.IsFalse(Directory.Exists(rollback));
+        Assert.IsFalse(Directory.Exists(stage));
+    }
+
+    [TestMethod]
+    public void InterruptedWorldRestore_IsFoundWhenWorldNameContainsSquareBrackets()
+    {
+        var saves = Path.Combine(_root, "saves");
+        var target = Path.Combine(saves, "My [World]");
+        Directory.CreateDirectory(target);
+        Write(Path.Combine(target, "level.dat"), "original-world");
+        var rollback = Path.Combine(saves, ".My [World].restore-rollback-" + Guid.NewGuid().ToString("N"));
+        Directory.Move(target, rollback);
+        var stage = Path.Combine(saves, ".My [World].restore-stage-" + Guid.NewGuid().ToString("N"));
+        Write(Path.Combine(stage, "level.dat"), "partial-restored-world");
+
+        WorldBackupService.RecoverInterruptedRestoresInDirectory(saves);
+
+        Assert.AreEqual("original-world", File.ReadAllText(Path.Combine(target, "level.dat")));
+        Assert.IsFalse(Directory.Exists(rollback));
+        Assert.IsFalse(Directory.Exists(stage));
+    }
+
+    [TestMethod]
     public void InterruptedRestore_RejectsAmbiguousStageWithoutOriginalOrRollback()
     {
         var parent = Path.Combine(_root, "versions");

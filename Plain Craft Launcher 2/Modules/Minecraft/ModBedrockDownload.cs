@@ -57,7 +57,16 @@ public static class ModBedrockDownload
     }
 
     /// <summary>这个版本的原包是否已经在本地。</summary>
-    public static bool IsDownloaded(BedrockVersionEntry entry) => File.Exists(GetPackagePath(entry));
+    public static bool IsDownloaded(BedrockVersionEntry entry)
+    {
+        var target = GetPackagePath(entry);
+        if (!File.Exists(target)) return false;
+        return !string.IsNullOrWhiteSpace(entry.Md5)
+            || PCL.Core.Link.Bedrock.BedrockPackageCache.HasCompletionMarker(target);
+    }
+
+    public static void DeletePackageCache(string packagePath)
+        => PCL.Core.Link.Bedrock.BedrockPackageCache.Delete(packagePath);
 
     /// <summary>原包在本地应该叫什么。扩展名从地址推断，推断不出时按形态给默认值。</summary>
     public static string GetPackagePath(BedrockVersionEntry entry)
@@ -123,8 +132,10 @@ public static class ModBedrockDownload
         var target = GetPackagePath(entry);
         Directory.CreateDirectory(PackagesDirectory);
 
-        // 列表给了 MD5 就按 MD5 复用已存在的文件（FileChecker 会按哈希长度自己认出 MD5）；
-        // 没给就只要求「文件非空」，否则每次点都会整包重下。
+        // 仅复用通过对应完整性校验的缓存。无 MD5 的旧缓存必须有本程序下载完成后写入的摘要标记。
+        if (File.Exists(target) && !VerifyMd5(target, entry.Md5))
+            DeletePackageCache(target);
+
         var checker = string.IsNullOrWhiteSpace(entry.Md5)
             ? new ModBase.FileChecker(minSize: 1)
             : new ModBase.FileChecker(hash: entry.Md5);
@@ -174,11 +185,17 @@ public static class ModBedrockDownload
         }
     }
 
-    /// <summary>下载后按官方 MD5 校验。列表没给 MD5 时直接放行。</summary>
+    /// <summary>按官方 MD5 校验；没有 MD5 时验证本机下载完成标记与文件摘要。</summary>
     public static bool VerifyMd5(string path, string expected)
     {
-        if (string.IsNullOrWhiteSpace(expected)) return true;
+        if (string.IsNullOrWhiteSpace(expected))
+            return PCL.Core.Link.Bedrock.BedrockPackageCache.VerifyCompletedFile(path);
 
+        return VerifyExpectedMd5(path, expected);
+    }
+
+    private static bool VerifyExpectedMd5(string path, string expected)
+    {
         try
         {
             using var stream = File.OpenRead(path);

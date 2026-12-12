@@ -56,6 +56,8 @@ public static class WorldBackupService
 {
     public static void RecoverInterruptedRestore(string worldDirectory)
         => BackupArchive.RecoverInterruptedRestore(worldDirectory);
+    public static void RecoverInterruptedRestoresInDirectory(string savesDirectory)
+        => BackupArchive.RecoverInterruptedRestoresInDirectory(savesDirectory);
     public static BackupSnapshot Create(string worldDirectory, string backupRoot, string? reason = null,
         CancellationToken cancellationToken = default, bool retainFromAutomaticRetention = false)
         => BackupArchive.Create(worldDirectory, backupRoot, BackupSnapshotKind.World, reason, excludeSaves: false,
@@ -148,9 +150,48 @@ internal static class BackupArchive
         if (stages.Count == 1 && Directory.Exists(stages[0])) Directory.Delete(stages[0], recursive: true);
     }
 
+    public static void RecoverInterruptedRestoresInDirectory(string savesDirectory)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(savesDirectory);
+        var saves = Path.GetFullPath(savesDirectory);
+        if (!Directory.Exists(saves)) return;
+        _RejectReparsePoint(saves);
+
+        var destinations = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var artifact in Directory.EnumerateDirectories(saves, ".*.restore-*", SearchOption.TopDirectoryOnly))
+        {
+            var name = Path.GetFileName(artifact);
+            if (TryGetRestoreDestinationName(name, ".restore-rollback-", out var worldName)
+                || TryGetRestoreDestinationName(name, ".restore-stage-", out worldName))
+            {
+                _RejectReparsePoint(artifact);
+                destinations.Add(Path.Combine(saves, worldName));
+            }
+        }
+
+        foreach (var destination in destinations) RecoverInterruptedRestore(destination);
+    }
+
+    private static bool TryGetRestoreDestinationName(string artifactName, string marker, out string worldName)
+    {
+        worldName = "";
+        if (artifactName.Length == 0 || artifactName[0] != '.') return false;
+        var markerIndex = artifactName.LastIndexOf(marker, StringComparison.Ordinal);
+        if (markerIndex <= 1 || artifactName.Length != markerIndex + marker.Length + 32
+            || !Guid.TryParseExact(artifactName[(markerIndex + marker.Length)..], "N", out _))
+            return false;
+        worldName = artifactName[1..markerIndex];
+        return worldName.Length > 0;
+    }
+
     private static List<string> FindRestoreArtifacts(string parent, string prefix)
-        => Directory.EnumerateDirectories(parent, prefix + "*", SearchOption.TopDirectoryOnly)
-            .Where(path => Guid.TryParseExact(Path.GetFileName(path)[prefix.Length..], "N", out _))
+        => Directory.EnumerateDirectories(parent, "*", SearchOption.TopDirectoryOnly)
+            .Where(path =>
+            {
+                var name = Path.GetFileName(path);
+                return name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                    && Guid.TryParseExact(name[prefix.Length..], "N", out _);
+            })
             .Select(path => { _RejectReparsePoint(path); return path; })
             .ToList();
 

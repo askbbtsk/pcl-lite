@@ -3,6 +3,7 @@ using System.Linq;
 using PCL.Core.App;
 using PCL.Core.App.Localization;
 using PCL.Core.Minecraft.Backups;
+using PCL.Core.Minecraft.Instances;
 
 namespace PCL;
 
@@ -132,25 +133,21 @@ internal static class ModWorldBackups
 
     private static void EnsureWorldOffline(string instancePath)
     {
-        var normalized = Path.GetFullPath(instancePath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         var running = ModWatcher.mcWatcherList.Any(watcher =>
             (watcher.State is ModWatcher.Watcher.MinecraftState.Loading or ModWatcher.Watcher.MinecraftState.Running)
             && watcher.version is not null
-            && (string.Equals(Path.GetFullPath(watcher.version.PathInstance).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
-                    normalized, StringComparison.OrdinalIgnoreCase)
-                || string.Equals(Path.GetFullPath(watcher.version.PathIndie).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
-                    normalized, StringComparison.OrdinalIgnoreCase)));
+            && MinecraftInstancePathMatcher.IsMatch(instancePath,
+                watcher.version.PathInstance, watcher.version.PathIndie));
         if (running) throw new InvalidOperationException(Text("busy"));
     }
 
     private static void EnsureInstanceOffline(string instancePath)
     {
-        var normalized = Path.GetFullPath(instancePath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         var running = ModWatcher.mcWatcherList.Any(watcher =>
             (watcher.State is ModWatcher.Watcher.MinecraftState.Loading or ModWatcher.Watcher.MinecraftState.Running)
             && watcher.version is not null
-            && string.Equals(Path.GetFullPath(watcher.version.PathInstance).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
-                normalized, StringComparison.OrdinalIgnoreCase));
+            && MinecraftInstancePathMatcher.IsMatch(instancePath,
+                watcher.version.PathInstance, watcher.version.PathIndie));
         if (running) throw new InvalidOperationException(Text("busy"));
     }
 }

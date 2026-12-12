@@ -74,7 +74,8 @@ public static partial class ModLaunch
                 throw new Exception(Lang.Text("Minecraft.Launch.Precheck.InstanceError", recoveredInstance.Desc));
         }
         var savesPath = Path.Combine(ModInstanceList.McMcInstanceSelected.PathIndie, "saves");
-        WorldBackupService.RecoverInterruptedRestoresInDirectory(savesPath);
+        if (Directory.Exists(savesPath) && (File.GetAttributes(savesPath) & FileAttributes.ReparsePoint) == 0)
+            WorldBackupService.RecoverInterruptedRestoresInDirectory(savesPath);
         // 检查输入信息
         var checkResult = "";
         ModBase.RunInUiWait(() => checkResult = ProfileUi.IsProfileValid());

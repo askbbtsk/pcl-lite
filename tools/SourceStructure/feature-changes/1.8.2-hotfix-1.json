@@ -1,0 +1,54 @@
+[
+  {
+    "SourcePath": "PCL.Core/Minecraft/WorldPersistence/WorldBackupService.cs",
+    "Sha256": "5EC0E5E6F3F4188EFC8EA88DBC2F588DB0DD66015ECBB65332A16BE9108F39B0",
+    "Members": [
+      "PCL.Core.Minecraft.Backups.BackupArchive::MethodDeclaration::FindRestoreArtifacts(string parent, string prefix)",
+      "PCL.Core.Minecraft.Backups.BackupArchive::MethodDeclaration::Restore(string storePath, string snapshotId, string destinationPath, BackupSnapshotKind kind,\n        bool preserveSaves, bool preserveLauncherData, CancellationToken cancellationToken)"
+    ],
+    "Reason": "Match restore directories by literal world prefix and GUID suffix. Preserve existing staged replacement. BackupServiceTests covers rollback when the original directory is absent."
+  },
+  {
+    "SourcePath": "Plain Craft Launcher 2/Modules/Minecraft/ModBedrockDownload.cs",
+    "Sha256": "F3B28F45013615F032537EF23D77B99AB8CD299623F598AAD931A9A9FA73647F",
+    "Members": [
+      "PCL.ModBedrockDownload::MethodDeclaration::IsDownloaded(BedrockVersionEntry entry)",
+      "PCL.ModBedrockDownload::MethodDeclaration::GetPackagePath(BedrockVersionEntry entry)",
+      "PCL.ModBedrockDownload::MethodDeclaration::DownloadWithLoaderAsync(BedrockVersionEntry entry, string url,\n        Action<double>? onProgress = null, CancellationToken token = default)",
+      "PCL.ModBedrockDownload::MethodDeclaration::VerifyMd5(string path, string expected)"
+    ],
+    "Reason": "Retain package naming and loader progress; verify cached packages against catalog MD5 or the local completion marker before reuse. Covered by BedrockPackageCacheTests."
+  },
+  {
+    "SourcePath": "Plain Craft Launcher 2/Modules/Minecraft/ModLaunch.cs",
+    "Sha256": "39F5BBBFA03F4DDBFCE8FB7B683835B562382F5995E8D2D83952EE7AE590EB0D",
+    "Members": ["PCL.ModLaunch::MethodDeclaration::McLaunchPrecheck()"],
+    "Reason": "Find interrupted restores from the saves directory itself even when the world was renamed. Continue skipping linked saves directories during launch."
+  },
+  {
+    "SourcePath": "Plain Craft Launcher 2/Modules/Minecraft/ModWorldBackups.cs",
+    "Sha256": "4ABC9AE20FF53B15631CD1E772858BBB5C1E760D8B8021560AAC115F352674F2",
+    "Members": [
+      "PCL.ModWorldBackups::MethodDeclaration::EnsureWorldOffline(string instancePath)",
+      "PCL.ModWorldBackups::MethodDeclaration::EnsureInstanceOffline(string instancePath)"
+    ],
+    "Reason": "Use the same instance and effective game path comparison for both offline checks. Covered by MinecraftInstancePathMatcherTests."
+  },
+  {
+    "SourcePath": "Plain Craft Launcher 2/Pages/PageBedrock/PageBedrockDownload.xaml.cs",
+    "Sha256": "618DC1CE46927FAE5217046129EB36C87D6B57861E7FAC415BE4BBDC436F0CB0",
+    "Members": [
+      "PCL.PageBedrockDownload+VersionView::MethodDeclaration::CheckInstalled(BedrockVersionEntry entry)",
+      "PCL.PageBedrockDownload+VersionView::MethodDeclaration::RefreshState()",
+      "PCL.PageBedrockDownload+VersionView::PropertyDeclaration::ActionText",
+      "PCL.PageBedrockDownload+VersionView::PropertyDeclaration::IsBusy",
+      "PCL.PageBedrockDownload::MethodDeclaration::ApplyFilter()",
+      "PCL.PageBedrockDownload::MethodDeclaration::BtnAction_Click(object sender, MouseButtonEventArgs e)",
+      "PCL.PageBedrockDownload::MethodDeclaration::BtnChooseDir_Click(object sender, MouseButtonEventArgs e)",
+      "PCL.PageBedrockDownload::MethodDeclaration::DescribeError(Exception ex)",
+      "PCL.PageBedrockDownload::MethodDeclaration::ReloadAsync(bool force = false)"
+    ],
+    "RemovedMembers": ["PCL.PageBedrockDownload::FieldDeclaration::_busy"],
+    "Reason": "Verify cached files off the UI thread and mark newly completed hashless packages. Retain per-version activity, filtering, directory selection and cancellation behavior from hotfix-10."
+  }
+]

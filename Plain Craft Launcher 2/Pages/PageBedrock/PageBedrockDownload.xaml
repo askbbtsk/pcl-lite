@@ -84,6 +84,7 @@
                                 <Grid Height="62">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="1*" />
+                                        <ColumnDefinition Width="Auto" />
                                         <!--
                                             状态列必须定宽。用 Auto 时它的宽度会跟着「正在解包：60.0%」
                                             这类文案的字数伸缩，标题列（1*）于是每秒被重新分配一次宽度，
@@ -93,38 +94,30 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0" Margin="6,0,12,0" VerticalAlignment="Center">
-                                        <!--
-                                            标题和徽标用 Grid 而不是水平 StackPanel：StackPanel 横向
-                                            不给子元素宽度约束，里面的 TextTrimming 永远不生效，
-                                            窄窗口下标题只会被硬裁掉。
-                                        -->
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" FontSize="14" FontWeight="Bold"
-                                                       Text="{Binding Title}" TextWrapping="NoWrap"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       ToolTip="{Binding Title}" />
-                                            <TextBlock Grid.Column="1" Margin="8,0,0,0" FontSize="11.5" Opacity="0.6"
-                                                       VerticalAlignment="Center" Text="{Binding Badge}" />
-                                        </Grid>
+                                        <TextBlock FontSize="14" FontWeight="Bold"
+                                                   Text="{Binding Title}" TextWrapping="NoWrap"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding Title}" />
                                         <TextBlock Margin="0,3,0,0" FontSize="11.5" Opacity="0.65"
                                                    Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" />
-                                        <Grid Width="220" Height="4" Margin="0,6,0,0" HorizontalAlignment="Left"
-                                              Visibility="{Binding ProgressVisibility}">
-                                            <Border Background="{DynamicResource ColorBrushGray4}" Opacity="0.3"
-                                                    CornerRadius="2" />
-                                            <Border Background="{DynamicResource ColorBrush3}" CornerRadius="2"
-                                                    HorizontalAlignment="Left" Width="{Binding ProgressWidth}" />
-                                        </Grid>
+                                        <Viewbox Height="4" Margin="0,6,0,0" HorizontalAlignment="Left"
+                                                 Stretch="Fill" StretchDirection="DownOnly"
+                                                 Visibility="{Binding ProgressVisibility}">
+                                            <Grid Width="220" Height="4">
+                                                <Border Background="{DynamicResource ColorBrushGray4}" Opacity="0.3"
+                                                        CornerRadius="2" />
+                                                <Border Background="{DynamicResource ColorBrush3}" CornerRadius="2"
+                                                        HorizontalAlignment="Left" Width="{Binding ProgressWidth}" />
+                                            </Grid>
+                                        </Viewbox>
                                     </StackPanel>
-                                    <TextBlock Grid.Column="1" Margin="0,0,12,0" FontSize="11.5" Opacity="0.65"
+                                    <TextBlock Grid.Column="1" Margin="0,0,12,0" FontSize="11.5" Opacity="0.6"
+                                               VerticalAlignment="Center" Text="{Binding Badge}" />
+                                    <TextBlock Grid.Column="2" Margin="0,0,12,0" FontSize="11.5" Opacity="0.65"
                                                VerticalAlignment="Center" Text="{Binding Status}"
                                                TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                                                ToolTip="{Binding Status}" />
-                                    <local:MyButton Grid.Column="2" Width="110" Height="30" VerticalAlignment="Center"
+                                    <local:MyButton Grid.Column="3" Width="110" Height="30" VerticalAlignment="Center"
                                                     ColorType="Highlight" Text="{Binding ActionText}"
                                                     IsEnabled="{Binding CanStart}"
                                                     Tag="{Binding}" Click="BtnAction_Click" />

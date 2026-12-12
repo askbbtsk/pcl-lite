@@ -1,0 +1,51 @@
+[
+  {
+    "SourcePath": "PCL.Core/App/Lunar/Social/LunarSocialClient.cs",
+    "Sha256": "0AA760E9FA615EE2F7EEBB467A6460D37F4F04BE080E5155DEDFDE2BC513F2E2",
+    "Members": [
+      "PCL.Core.App.Lunar.Social.LunarSocialClient::MethodDeclaration::CallAsync(string service, string method, byte[] input,\n        CancellationToken cancellationToken)",
+      "PCL.Core.App.Lunar.Social.LunarSocialClient::MethodDeclaration::ConnectAsync(string accessToken, LunarUuid uuid, string username,\n        CancellationToken cancellationToken = default)",
+      "PCL.Core.App.Lunar.Social.LunarSocialClient::MethodDeclaration::DisconnectAsync()",
+      "PCL.Core.App.Lunar.Social.LunarSocialClient::MethodDeclaration::DisposeAsync()",
+      "PCL.Core.App.Lunar.Social.LunarSocialClient::MethodDeclaration::ReceiveLoopAsync(ClientWebSocket socket, CancellationToken cancellationToken)",
+      "PCL.Core.App.Lunar.Social.LunarSocialClient::MethodDeclaration::TryOpenSocketAsync(string version, string jwt, LunarUuid uuid,\n        string username, List<string> rejected, CancellationToken cancellationToken)"
+    ],
+    "Reason": "Report a disconnected socket during a social RPC through the existing Lunar error handler. Retain connection lifecycle, cancellation and pending request cleanup."
+  },
+  {
+    "SourcePath": "Plain Craft Launcher 2/Modules/Minecraft/ModBedrockDownload.cs",
+    "Sha256": "41E38D09005EED395B74BE085A5F9A2F223132748289F8F92B9C9907C0BE987D",
+    "Members": [
+      "PCL.ModBedrockDownload::MethodDeclaration::DownloadWithLoaderAsync(BedrockVersionEntry entry, string url,\n        Action<double>? onProgress = null, CancellationToken token = default)",
+      "PCL.ModBedrockDownload::MethodDeclaration::GetPackagePath(BedrockVersionEntry entry)"
+    ],
+    "Reason": "Compute paths without creating a directory during browsing. Actual downloads still create their directory and retain independent loader state. Covered by the Bedrock smoke test."
+  },
+  {
+    "SourcePath": "Plain Craft Launcher 2/Pages/PageLunar/PageLunarLaunch.SocialLifecycle.cs",
+    "Sha256": "DDA2FECC639E39D9B2D3AF31135CF319DB4E73BADCDC018E4DCB2A7407047285",
+    "Members": [
+      "PCL.PageLunarLaunch::MethodDeclaration::AddMessageRow(LunarChatMessage message)",
+      "PCL.PageLunarLaunch::MethodDeclaration::BtnSocialConnect_Click(object sender, MouseButtonEventArgs e)",
+      "PCL.PageLunarLaunch::MethodDeclaration::OnSocialMessage(string conversationId, LunarChatMessage message)",
+      "PCL.PageLunarLaunch::MethodDeclaration::OpenChatAsync(LunarFriend friend)",
+      "PCL.PageLunarLaunch::MethodDeclaration::RefreshSocial()",
+      "PCL.PageLunarLaunch::MethodDeclaration::SendChatAsync()",
+      "PCL.PageLunarLaunch::MethodDeclaration::SubscribeSocial()",
+      "PCL.PageLunarLaunch::MethodDeclaration::UnsubscribeSocial()"
+    ],
+    "Reason": "Reload the selected conversation after resubscribing, dropping selections that no longer belong to the current connection. Preserve drafts and live message merging."
+  },
+  {
+    "SourcePath": "Plain Craft Launcher 2/Pages/PageSetup/PageSetupLunar.xaml.cs",
+    "Sha256": "4C50DABE3ED22FF9119EDA0D52A1B7BF2A73F97D91B22C2F0B77782277FBC02F",
+    "Members": [
+      "PCL.PageSetupLunar::MethodDeclaration::CheckVersionOverride_OnChange(object sender, bool user)",
+      "PCL.PageSetupLunar::MethodDeclaration::Reload()",
+      "PCL.PageSetupLunar::MethodDeclaration::TextVersionMemory_OnChanged(object sender, RoutedEventArgs e)",
+      "PCL.PageSetupLunar::MethodDeclaration::_SaveVersionOverride()"
+    ],
+    "RemovedMembers": ["PCL.PageSetupLunar::MethodDeclaration::_DisplayedMemory(int configuredMb)"],
+    "Reason": "Use the launch profile resolver for displayed memory. Empty version memory inherits the global value; invalid edits no longer overwrite saved memory on JVM changes."
+  }
+]

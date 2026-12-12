@@ -1,0 +1,147 @@
+[
+  {
+    "SourcePath": "PCL.Core/Utils/Validate/BlacklistValidator.cs",
+    "Sha256": "9F647ED7ABF90E3349117FC8293926237C4B09F7F141F7E72F52635B484942EF",
+    "Members": [
+      "PCL.Core.Utils.Validate.BlacklistValidator::PropertyDeclaration::Blacklist"
+    ],
+    "Reason": "1.8.2: Register rules once in the constructor. Property keys in RemovedMembers refer to the removed inline initializers; the properties remain public and are assigned by the constructor. Covered by ReusableValidatorTests.",
+    "RemovedMembers": [
+      "PCL.Core.Utils.Validate.BlacklistValidator::MethodDeclaration::PreValidate(ValidationContext<string> context, ValidationResult result)",
+      "PCL.Core.Utils.Validate.BlacklistValidator::MethodDeclaration::_BuildRules()",
+      "PCL.Core.Utils.Validate.BlacklistValidator::PropertyDeclaration::Blacklist"
+    ],
+    "AllMembers": false
+  },
+  {
+    "SourcePath": "PCL.Core/Utils/Validate/FileNameValidator.cs",
+    "Sha256": "FA7F5BC6D2D0454F19C5FF9677DF1193259211A88C439712AE114373F0CD8A3D",
+    "Members": [
+      "PCL.Core.Utils.Validate.FileNameValidator::PropertyDeclaration::IgnoreCase",
+      "PCL.Core.Utils.Validate.FileNameValidator::PropertyDeclaration::ParentFolder",
+      "PCL.Core.Utils.Validate.FileNameValidator::PropertyDeclaration::RequireParentFolderExists",
+      "PCL.Core.Utils.Validate.FileNameValidator::PropertyDeclaration::UseMinecraftCharCheck"
+    ],
+    "Reason": "1.8.2: Register rules once in the constructor. Property keys in RemovedMembers refer to the removed inline initializers; the properties remain public and are assigned by the constructor. Covered by ReusableValidatorTests.",
+    "RemovedMembers": [
+      "PCL.Core.Utils.Validate.FileNameValidator::FieldDeclaration::_isParentFolderExists",
+      "PCL.Core.Utils.Validate.FileNameValidator::MethodDeclaration::PreValidate(ValidationContext<string> context, ValidationResult result)",
+      "PCL.Core.Utils.Validate.FileNameValidator::MethodDeclaration::_BuildRules()",
+      "PCL.Core.Utils.Validate.FileNameValidator::PropertyDeclaration::IgnoreCase",
+      "PCL.Core.Utils.Validate.FileNameValidator::PropertyDeclaration::ParentFolder",
+      "PCL.Core.Utils.Validate.FileNameValidator::PropertyDeclaration::RequireParentFolderExists",
+      "PCL.Core.Utils.Validate.FileNameValidator::PropertyDeclaration::UseMinecraftCharCheck"
+    ],
+    "AllMembers": false
+  },
+  {
+    "SourcePath": "PCL.Core/Utils/Validate/FolderNameValidator.cs",
+    "Sha256": "D1D8706E1DB0C032D64BED8E2C29CF448D722D71A863856EE1EDD82E0F3F0D70",
+    "Members": [
+      "PCL.Core.Utils.Validate.FolderNameValidator::PropertyDeclaration::IgnoreCase",
+      "PCL.Core.Utils.Validate.FolderNameValidator::PropertyDeclaration::IgnoreSameNameInParentFolder",
+      "PCL.Core.Utils.Validate.FolderNameValidator::PropertyDeclaration::ParentFolder",
+      "PCL.Core.Utils.Validate.FolderNameValidator::PropertyDeclaration::UseMinecraftCharCheck"
+    ],
+    "Reason": "1.8.2: Register rules once in the constructor. Property keys in RemovedMembers refer to the removed inline initializers; the properties remain public and are assigned by the constructor. Covered by ReusableValidatorTests.",
+    "RemovedMembers": [
+      "PCL.Core.Utils.Validate.FolderNameValidator::MethodDeclaration::PreValidate(ValidationContext<string> context, ValidationResult result)",
+      "PCL.Core.Utils.Validate.FolderNameValidator::MethodDeclaration::_BuildRules()",
+      "PCL.Core.Utils.Validate.FolderNameValidator::PropertyDeclaration::IgnoreCase",
+      "PCL.Core.Utils.Validate.FolderNameValidator::PropertyDeclaration::IgnoreSameNameInParentFolder",
+      "PCL.Core.Utils.Validate.FolderNameValidator::PropertyDeclaration::ParentFolder",
+      "PCL.Core.Utils.Validate.FolderNameValidator::PropertyDeclaration::UseMinecraftCharCheck"
+    ],
+    "AllMembers": false
+  },
+  {
+    "SourcePath": "PCL.Core/Utils/Validate/FolderPathValidator.cs",
+    "Sha256": "A5BA9D0C7FCA81A0E206B826126549D409828E1BC3D3CB823752E6832586F198",
+    "Members": [
+      "PCL.Core.Utils.Validate.FolderPathValidator::PropertyDeclaration::UseMinecraftCharCheck"
+    ],
+    "Reason": "1.8.2: Register rules once in the constructor. Property keys in RemovedMembers refer to the removed inline initializers; the properties remain public and are assigned by the constructor. Covered by ReusableValidatorTests.",
+    "RemovedMembers": [
+      "PCL.Core.Utils.Validate.FolderPathValidator::MethodDeclaration::PreValidate(ValidationContext<string> context, ValidationResult result)",
+      "PCL.Core.Utils.Validate.FolderPathValidator::MethodDeclaration::_BuildRules()",
+      "PCL.Core.Utils.Validate.FolderPathValidator::PropertyDeclaration::UseMinecraftCharCheck"
+    ],
+    "AllMembers": false
+  },
+  {
+    "SourcePath": "PCL.Core/Utils/Validate/HttpAndUncValidator.cs",
+    "Sha256": "E52AE9F2031F7A3FA370D85F05C280AAC673DB28EA470946008FFAB2B3898335",
+    "Members": [
+      "PCL.Core.Utils.Validate.HttpAndUncValidator::PropertyDeclaration::AllowsNullOrEmpty"
+    ],
+    "Reason": "1.8.2: Register rules once in the constructor. Property keys in RemovedMembers refer to the removed inline initializers; the properties remain public and are assigned by the constructor. Covered by ReusableValidatorTests.",
+    "RemovedMembers": [
+      "PCL.Core.Utils.Validate.HttpAndUncValidator::MethodDeclaration::PreValidate(ValidationContext<string> context, ValidationResult result)",
+      "PCL.Core.Utils.Validate.HttpAndUncValidator::MethodDeclaration::_BuildRules()",
+      "PCL.Core.Utils.Validate.HttpAndUncValidator::PropertyDeclaration::AllowsNullOrEmpty"
+    ],
+    "AllMembers": false
+  },
+  {
+    "SourcePath": "PCL.Core/Utils/Validate/HttpValidator.cs",
+    "Sha256": "F08D5824287AC2010141FA524E3D2B534CFD6D961C2C6166A20B315FA99CB5A7",
+    "Members": [
+      "PCL.Core.Utils.Validate.HttpValidator::PropertyDeclaration::AllowsNullOrEmpty"
+    ],
+    "Reason": "1.8.2: Register rules once in the constructor. Property keys in RemovedMembers refer to the removed inline initializers; the properties remain public and are assigned by the constructor. Covered by ReusableValidatorTests.",
+    "RemovedMembers": [
+      "PCL.Core.Utils.Validate.HttpValidator::MethodDeclaration::PreValidate(ValidationContext<string> context, ValidationResult result)",
+      "PCL.Core.Utils.Validate.HttpValidator::MethodDeclaration::_BuildRules()",
+      "PCL.Core.Utils.Validate.HttpValidator::PropertyDeclaration::AllowsNullOrEmpty"
+    ],
+    "AllMembers": false
+  },
+  {
+    "SourcePath": "PCL.Core/Utils/Validate/IntValidator.cs",
+    "Sha256": "2A87AC3343BA1D33DE63209E47174E39239FFC6C375817E4C9418E4D6779F03C",
+    "Members": [
+      "PCL.Core.Utils.Validate.IntValidator::PropertyDeclaration::Max",
+      "PCL.Core.Utils.Validate.IntValidator::PropertyDeclaration::Min"
+    ],
+    "Reason": "1.8.2: Register rules once in the constructor. Property keys in RemovedMembers refer to the removed inline initializers; the properties remain public and are assigned by the constructor. Covered by ReusableValidatorTests.",
+    "RemovedMembers": [
+      "PCL.Core.Utils.Validate.IntValidator::MethodDeclaration::PreValidate(ValidationContext<string> context, ValidationResult result)",
+      "PCL.Core.Utils.Validate.IntValidator::MethodDeclaration::_BuildRules()",
+      "PCL.Core.Utils.Validate.IntValidator::PropertyDeclaration::Max",
+      "PCL.Core.Utils.Validate.IntValidator::PropertyDeclaration::Min"
+    ],
+    "AllMembers": false
+  },
+  {
+    "SourcePath": "PCL.Core/Utils/Validate/RegexValidator.cs",
+    "Sha256": "90911A683C4D646FFE2B32B77B5E916D00C238BBAD209B8225895018DCF764A0",
+    "Members": [
+      "PCL.Core.Utils.Validate.RegexValidator::PropertyDeclaration::ErrorMessage",
+      "PCL.Core.Utils.Validate.RegexValidator::PropertyDeclaration::Pattern"
+    ],
+    "Reason": "1.8.2: Register rules once in the constructor. Property keys in RemovedMembers refer to the removed inline initializers; the properties remain public and are assigned by the constructor. Covered by ReusableValidatorTests.",
+    "RemovedMembers": [
+      "PCL.Core.Utils.Validate.RegexValidator::MethodDeclaration::PreValidate(ValidationContext<string> context, ValidationResult result)",
+      "PCL.Core.Utils.Validate.RegexValidator::MethodDeclaration::_BuildRules()",
+      "PCL.Core.Utils.Validate.RegexValidator::PropertyDeclaration::ErrorMessage",
+      "PCL.Core.Utils.Validate.RegexValidator::PropertyDeclaration::Pattern"
+    ],
+    "AllMembers": false
+  },
+  {
+    "SourcePath": "PCL.Core/Utils/Validate/StringLengthValidator.cs",
+    "Sha256": "635B384A6C35C320150A7D4A38E91DCA7B7EB67F22FB254327FAC3EEDCBDDB62",
+    "Members": [
+      "PCL.Core.Utils.Validate.StringLengthValidator::PropertyDeclaration::Max",
+      "PCL.Core.Utils.Validate.StringLengthValidator::PropertyDeclaration::Min"
+    ],
+    "Reason": "1.8.2: Register rules once in the constructor. Property keys in RemovedMembers refer to the removed inline initializers; the properties remain public and are assigned by the constructor. Covered by ReusableValidatorTests.",
+    "RemovedMembers": [
+      "PCL.Core.Utils.Validate.StringLengthValidator::MethodDeclaration::PreValidate(ValidationContext<string> context, ValidationResult result)",
+      "PCL.Core.Utils.Validate.StringLengthValidator::MethodDeclaration::_BuildRules()",
+      "PCL.Core.Utils.Validate.StringLengthValidator::PropertyDeclaration::Max",
+      "PCL.Core.Utils.Validate.StringLengthValidator::PropertyDeclaration::Min"
+    ],
+    "AllMembers": false
+  }
+]

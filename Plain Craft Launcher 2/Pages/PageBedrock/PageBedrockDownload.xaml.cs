@@ -220,7 +220,12 @@ public partial class PageBedrockDownload
 
         try
         {
-            if (!File.Exists(packagePath))
+            var hasReusablePackage = await Task.Run(() =>
+                File.Exists(packagePath) && ModBedrockDownload.VerifyMd5(packagePath, view.Entry.Md5));
+            if (!hasReusablePackage && File.Exists(packagePath))
+                ModBedrockDownload.DeletePackageCache(packagePath);
+
+            if (!hasReusablePackage)
             {
                 view.SetStatus(Lang.Text("Bedrock.Download.Status.Resolving"));
                 // 解析不出来时这里会抛，异常信息已经写清了是下架、接口报错还是连不上
@@ -247,9 +252,18 @@ public partial class PageBedrockDownload
 
             view.SetProgress(100d);
             view.SetStatus(Lang.Text("Bedrock.Download.Status.Verifying"));
-            if (!await Task.Run(() => ModBedrockDownload.VerifyMd5(packagePath, view.Entry.Md5)))
+            var verified = hasReusablePackage || await Task.Run(() =>
             {
-                File.Delete(packagePath);
+                if (!string.IsNullOrWhiteSpace(view.Entry.Md5)
+                    && !ModBedrockDownload.VerifyMd5(packagePath, view.Entry.Md5))
+                    return false;
+                if (string.IsNullOrWhiteSpace(view.Entry.Md5))
+                    PCL.Core.Link.Bedrock.BedrockPackageCache.MarkComplete(packagePath);
+                return true;
+            });
+            if (!verified)
+            {
+                ModBedrockDownload.DeletePackageCache(packagePath);
                 throw new InvalidOperationException(Lang.Text("Bedrock.Download.Md5Failed"));
             }
 

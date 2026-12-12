@@ -75,9 +75,7 @@ public static partial class ModLaunch
         }
         var savesPath = Path.Combine(ModInstanceList.McMcInstanceSelected.PathIndie, "saves");
         if (Directory.Exists(savesPath) && (File.GetAttributes(savesPath) & FileAttributes.ReparsePoint) == 0)
-            foreach (var worldPath in Directory.EnumerateDirectories(savesPath))
-                if ((File.GetAttributes(worldPath) & FileAttributes.ReparsePoint) == 0)
-                    WorldBackupService.RecoverInterruptedRestore(worldPath);
+            WorldBackupService.RecoverInterruptedRestoresInDirectory(savesPath);
         // 检查输入信息
         var checkResult = "";
         ModBase.RunInUiWait(() => checkResult = ProfileUi.IsProfileValid());

@@ -19,6 +19,7 @@ namespace PCL;
 public partial class PageLunarLaunch
 {
     private long _chatGeneration;
+    private LunarSocialClient? _chatClient;
     private List<LunarChatMessage>? _messagesDuringHistoryLoad;
     private readonly HashSet<(string Id, LunarChatMessage? WithoutId)> _displayedMessages = [];
 
@@ -31,6 +32,9 @@ public partial class PageLunarLaunch
         ModLunar.SocialMessageReceived += OnSocialMessage;
         _socialSubscribed = true;
         RefreshSocial();
+        // 离开页面会取消历史展示和消息订阅，回来时补拉当前会话。
+        if (_selectedFriend is { } friend && ModLunar.IsSocialConnected)
+            _ = OpenChatAsync(friend);
     }
 
 
@@ -77,8 +81,15 @@ public partial class PageLunarLaunch
         BtnSocialConnect.IsEnabled = !(_socialBusy || ModLunar.IsSocialBusy);
         BtnSocialRefresh.IsEnabled = connected;
 
-        if (!connected) ClearChatSelection();
         _friends = connected ? client?.Friends ?? [] : [];
+        if (_selectedFriend is { } selected)
+        {
+            var current = _friends.FirstOrDefault(friend => friend.Uuid == selected.Uuid);
+            if (current is null || !ReferenceEquals(client, _chatClient))
+                ClearChatSelection();
+            else
+                _selectedFriend = current;
+        }
         RebuildFriendRows();
     }
 
@@ -87,6 +98,7 @@ public partial class PageLunarLaunch
         if (_selectedFriend is null) return;
         ++_chatGeneration;
         _selectedFriend = null;
+        _chatClient = null;
         _selectedConversation = "";
         _messagesDuringHistoryLoad = null;
         _displayedMessages.Clear();
@@ -231,7 +243,7 @@ public partial class PageLunarLaunch
         PanMessages.Children.Clear();
         _lastMessageDate = default;
 
-        var client = ModLunar.Social;
+        var client = _chatClient = ModLunar.Social;
         if (client is null || !client.IsConnected)
         {
             AddSystemLine(Lang.Text("Lunar.Social.NeedConnect"));

@@ -62,12 +62,10 @@ public static class ModBedrockDownload
     /// <summary>原包在本地应该叫什么。扩展名从地址推断，推断不出时按形态给默认值。</summary>
     public static string GetPackagePath(BedrockVersionEntry entry)
     {
-        Directory.CreateDirectory(PackagesDirectory);
-
         var extension = entry.Kind == BedrockPackageKind.Gdk ? ".msixvc" : ".appxbundle";
-        if (entry.HasDirectUrl)
+        if (entry.HasDirectUrl && Uri.TryCreate(entry.Meta, UriKind.Absolute, out var uri))
         {
-            var fromUrl = Path.GetExtension(new Uri(entry.Meta).AbsolutePath);
+            var fromUrl = Path.GetExtension(uri.AbsolutePath);
             if (fromUrl is ".msixvc" or ".appx" or ".appxbundle" or ".msix" or ".msixbundle")
                 extension = fromUrl;
         }

@@ -17,6 +17,42 @@ namespace PCL.Core.Test;
 public class Ipv6MultiGuestTest
 {
     [TestMethod]
+    public void OtherWorldCannotRedirectRoomOrKeepClosedWorldAvailable()
+    {
+        var worlds = new LanWorldTracker();
+        var now = DateTimeOffset.UtcNow;
+        worlds.Update(now, null, new("A", 5001, now));
+        worlds.Update(now.AddSeconds(1), null, new("B", 5002, now.AddSeconds(1)));
+        Assert.AreEqual("A", worlds.Selected?.Motd);
+        worlds.Update(now.AddSeconds(5), 5001, new("B", 5002, now.AddSeconds(5)));
+        Assert.IsNull(worlds.Selected);
+        Assert.IsFalse(worlds.Available);
+        worlds.Update(now.AddSeconds(6), 5001, new("A", 5001, now.AddSeconds(6)));
+        Assert.IsTrue(worlds.Available);
+        Assert.AreEqual("A", worlds.Selected?.Motd);
+        worlds.Update(now.AddSeconds(7), 5002);
+        Assert.AreEqual("B", worlds.Selected?.Motd);
+        worlds.Update(now.AddSeconds(7), 6000);
+        Assert.IsNull(worlds.Available);
+        Assert.IsNull(worlds.Selected);
+    }
+
+    [TestMethod]
+    public void AutoSelectionCanChangeBeforeStartingAndIsResetOnStop()
+    {
+        var worlds = new LanWorldTracker();
+        var now = DateTimeOffset.UtcNow;
+        worlds.Update(now, null, new("A", 5001, now));
+        worlds.Update(now.AddSeconds(3), null, new("B", 5002, now.AddSeconds(3)));
+        worlds.Update(now.AddSeconds(5), null);
+        Assert.AreEqual("B", worlds.Selected?.Motd);
+        worlds.Clear();
+        worlds.Update(now.AddSeconds(5), 5002);
+        Assert.IsNull(worlds.Available);
+        Assert.IsNull(worlds.Selected);
+    }
+
+    [TestMethod]
     public async Task GuestProxyAcceptsMinecraftLanConnectionThroughLocalIpv4Address()
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(20));

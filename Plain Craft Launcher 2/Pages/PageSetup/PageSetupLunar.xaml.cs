@@ -81,7 +81,7 @@ public partial class PageSetupLunar
             // 官方启动器那份设置只读不写：PCL 没填的时候沿用它，
             // 这样「Lunar 启动器里设的 8G」不会在换 PCL 启动时凭空变成 3G
             _lunarLauncher = LunarLauncherConfig.Read(LunarClientService.SettingsRoot);
-            TextMemory.Text = _DisplayedMemory(lunar.MemoryMb).ToString();
+            TextMemory.Text = _DisplayedMemory().ToString();
 
             RefreshVersionCombo();
         }
@@ -414,7 +414,7 @@ public partial class PageSetupLunar
             _suppress = true;
             try
             {
-                TextVersionMemory.Text = _DisplayedMemory(Config.Preference.Lunar.MemoryMb).ToString();
+                TextVersionMemory.Text = _DisplayedMemory().ToString();
             }
             finally
             {
@@ -429,8 +429,6 @@ public partial class PageSetupLunar
     private void TextVersionMemory_OnChanged(object sender, RoutedEventArgs e)
     {
         if (_suppress) return;
-        TextVersionMemory.Validate();
-        if (!TextVersionMemory.IsValidated) return;
         _SaveVersionOverride();
     }
 
@@ -445,8 +443,10 @@ public partial class PageSetupLunar
         var id = SelectedVersionId;
         if (id is null) return;
 
-        var memoryText = TextVersionMemory.Text.Trim();
-        var memory = string.IsNullOrEmpty(memoryText) ? 0 : _ParseMemory(memoryText, 0);
+        // JVM 参数和开关独立保存，内存输入不合法时沿用上次的值。
+        var memory = TextVersionMemory.IsValidated
+            ? _ParseMemory(TextVersionMemory.Text, 0)
+            : LunarLaunchProfile.GetOverride(id).MemoryMb;
 
         LunarLaunchProfile.SetOverride(id, CheckVersionOverride.Checked == true, memory, TextVersionJvm.Text.Trim());
 
@@ -459,16 +459,8 @@ public partial class PageSetupLunar
 
     #endregion
 
-    /// <summary>
-    ///     文本框里该显示哪个数字：PCL 自己配过就用配置值，否则用官方 Lunar 启动器里的，
-    ///     都没有才退回内置默认。一律给具体数字，不让输入框空着被校验器判红。
-    /// </summary>
-    private int _DisplayedMemory(int configuredMb)
-    {
-        if (configuredMb > 0) return configuredMb;
-        if (_lunarLauncher.HasMemory) return _lunarLauncher.AllocatedMemoryMb;
-        return LunarLaunchProfile.DefaultMemoryMb;
-    }
+    private int _DisplayedMemory() =>
+        LunarLaunchProfile.Resolve(null, ModLunar.ResolvePclGlobalMemoryMb(), _lunarLauncher).MemoryMb;
 
     /// <summary>
     ///     宽松解析内存输入：空串、非数字、负数都退回 <paramref name="fallback" />。

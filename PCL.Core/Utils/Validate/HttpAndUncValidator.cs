@@ -1,19 +1,19 @@
 using FluentValidation;
-using FluentValidation.Results;
 using PCL.Core.Utils.Exts;
 
 namespace PCL.Core.Utils.Validate;
 
-public class HttpAndUncValidator(bool allowNullOrEmpty) : AbstractValidator<string>
+public class HttpAndUncValidator : AbstractValidator<string>
 {
-    public bool AllowsNullOrEmpty { get; set; } = allowNullOrEmpty;
+    public bool AllowsNullOrEmpty { get; set; }
 
     public HttpAndUncValidator() : this(false)
     {
     }
 
-    private void _BuildRules()
+    public HttpAndUncValidator(bool allowNullOrEmpty)
     {
+        AllowsNullOrEmpty = allowNullOrEmpty;
         RuleFor(x => x)
             .Must(x =>
             {
@@ -26,9 +26,4 @@ public class HttpAndUncValidator(bool allowNullOrEmpty) : AbstractValidator<stri
             }).WithMessage("输入的网址无效！");
     }
 
-    protected override bool PreValidate(ValidationContext<string> context, ValidationResult result)
-    {
-        _BuildRules();
-        return base.PreValidate(context, result);
-    }
 }

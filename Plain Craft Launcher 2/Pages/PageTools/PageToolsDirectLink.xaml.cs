@@ -17,8 +17,6 @@ namespace PCL;
 
 public partial class PageToolsDirectLink
 {
-    private static readonly TimeSpan LanWorldExpireTimeout = TimeSpan.FromSeconds(4.5);
-
     private IReadOnlyList<Ipv6Candidate> _ipv6Candidates = [];
     private Ipv6HostSession? _hostSession;
     private Ipv6GuestSession? _guestSession;
@@ -26,8 +24,7 @@ public partial class PageToolsDirectLink
     private DispatcherTimer? _hostPunchUiTimer;
     private DispatcherTimer? _lanExpireTimer;
     private FormMain.PageSubType _currentMode = FormMain.PageSubType.LinkHost;
-    private LanWorldInfo? _lastLanWorld;
-    private ushort _lastAutoFilledLanPort;
+    private readonly LanWorldTracker _lanWorlds = new();
     private bool _hasUserEditedHostPort;
     private bool _isProgrammaticHostPortUpdate;
     private bool _hostStartPending;
@@ -56,10 +53,10 @@ public partial class PageToolsDirectLink
     {
         SetMode(_currentMode);
         RefreshIpv6Status();
-        if (_hostSession is null)
-            ClearTransientHostPortState();
-        else
+        if (_hostSession is not null)
             TextInviteCode.Text = _hostSession.InviteCode;
+        else if (!_hostStartPending)
+            ClearTransientHostPortState();
         if (_guestSession is not null)
             TextGuestAckCode.Text = _guestSession.AckCode;
         StartLanListener();
@@ -74,16 +71,17 @@ public partial class PageToolsDirectLink
         TextGuestAckCode.Text = string.Empty;
         // Keep watching the host's LAN announcement while the room is active so
         // guests learn when the Minecraft world closes, even if this page is hidden.
-        if (_hostSession is null)
-        {
-            _lanListenCts?.Cancel();
-            _lanListenCts?.Dispose();
-            _lanListenCts = null;
-            StopLanExpireTimer();
-        }
+        if (_hostSession is null && !_hostStartPending) StopLanListener();
         StopHostPunchTimer();
-        if (_hostSession is null)
-            ClearTransientHostPortState();
+    }
+
+    private void StopLanListener()
+    {
+        _lanListenCts?.Cancel();
+        _lanListenCts?.Dispose();
+        _lanListenCts = null;
+        StopLanExpireTimer();
+        ClearTransientHostPortState();
     }
 
     public void RefreshIpv6ByUser()
@@ -183,16 +181,7 @@ public partial class PageToolsDirectLink
                 await LanBroadcastHelper.RunListenerAsync(info => Dispatcher.BeginInvoke(() =>
                 {
                     if (_lanListenCts != listener) return;
-                    _lastLanWorld = info;
-                    LabLanDetected.Text = Lang.Text("Link.Host.LanCaptured", info.Motd, info.Port);
-                    if (!_hasUserEditedHostPort && _lastAutoFilledLanPort != info.Port)
-                    {
-                        _lastAutoFilledLanPort = info.Port;
-                        SetHostPortProgrammatic(info.Port.ToString());
-                    }
-                    if (_hostSession is { } host && host.McPort == info.Port)
-                        host.SetLanServerAvailability(info.Port, available: true);
-                    PushSidebarStatus();
+                    RefreshLanWorld(info);
                 }), ct);
             }
             catch (System.Net.Sockets.SocketException ex)
@@ -219,7 +208,7 @@ public partial class PageToolsDirectLink
             {
                 Interval = TimeSpan.FromSeconds(1)
             };
-            _lanExpireTimer.Tick += (_, _) => ExpireStaleLanWorldIfNeeded();
+            _lanExpireTimer.Tick += (_, _) => RefreshLanWorld();
         }
         if (!_lanExpireTimer.IsEnabled)
             _lanExpireTimer.Start();
@@ -230,26 +219,32 @@ public partial class PageToolsDirectLink
         _lanExpireTimer?.Stop();
     }
 
-    private void ExpireStaleLanWorldIfNeeded()
+    private void RefreshLanWorld(LanWorldInfo? announcement = null, bool targetChanged = false)
     {
-        if (_lastLanWorld is null)
-            return;
-        if (DateTimeOffset.UtcNow - _lastLanWorld.LastSeenUtc <= LanWorldExpireTimeout)
-            return;
+        ushort? pinned = _hostSession is { } host ? (ushort)host.McPort : null;
+        if (pinned is null && (_hasUserEditedHostPort || _hostStartPending))
+            pinned = ushort.TryParse(TextHostPort.Text.Trim(), out var port) ? port : (ushort)0;
 
-        var expiredPort = _lastLanWorld.Port;
-        _lastLanWorld = null;
-        _lastAutoFilledLanPort = 0;
-        LabLanDetected.Text = Lang.Text("Link.Host.LanWaiting");
-        _hostSession?.SetLanServerAvailability(expiredPort, available: false);
-        if (_hostSession is null && !_hasUserEditedHostPort)
-            SetHostPortProgrammatic(string.Empty);
+        var old = _lanWorlds.Selected;
+        var wasAvailable = _lanWorlds.Available;
+        _lanWorlds.Update(DateTimeOffset.UtcNow, pinned, announcement);
+        var current = _lanWorlds.Selected;
+        if (targetChanged || old?.Port != current?.Port || old?.Motd != current?.Motd
+            || (pinned is null && current is not null && TextHostPort.Text.Length == 0))
+        {
+            LabLanDetected.Text = current is null ? Lang.Text("Link.Host.LanWaiting")
+                : Lang.Text("Link.Host.LanCaptured", current.Motd, current.Port);
+            if (pinned is null && (current is not null || old is not null))
+                SetHostPortProgrammatic(current?.Port.ToString() ?? string.Empty);
+        }
+        if (_hostSession is { } session && (targetChanged || wasAvailable != _lanWorlds.Available)
+            && _lanWorlds.Available is { } available)
+            session.SetLanServerAvailability(session.McPort, available);
     }
 
     private void ClearTransientHostPortState()
     {
-        _lastLanWorld = null;
-        _lastAutoFilledLanPort = 0;
+        _lanWorlds.Clear();
         _hasUserEditedHostPort = false;
         LabLanDetected.Text = Lang.Text("Link.Host.LanWaiting");
         SetHostPortProgrammatic(string.Empty);
@@ -275,20 +270,16 @@ public partial class PageToolsDirectLink
 
     private void TextHostPort_TextChanged(object sender, TextChangedEventArgs e)
     {
-        if (!_isProgrammaticHostPortUpdate)
-            _hasUserEditedHostPort = !string.IsNullOrWhiteSpace(TextHostPort.Text);
+        if (_isProgrammaticHostPortUpdate) return;
+        _hasUserEditedHostPort = !string.IsNullOrWhiteSpace(TextHostPort.Text);
+        if (!_hasUserEditedHostPort) return;
 
         if (_hostSession is not null && ushort.TryParse(TextHostPort.Text.Trim(), out var port) && port > 0)
         {
             _hostSession.McPort = port;
-            if (_lastLanWorld is { } detectedWorld &&
-                detectedWorld.Port == port &&
-                DateTimeOffset.UtcNow - detectedWorld.LastSeenUtc <= LanWorldExpireTimeout)
-                _hostSession.SetLanServerAvailability(port, available: true);
-            else
-                _hostSession.ClearLanServerAvailability();
             PushSidebarStatus();
         }
+        RefreshLanWorld(targetChanged: true);
     }
 
     private async void BtnHostToggle_Click(object sender, MouseButtonEventArgs e)
@@ -314,6 +305,7 @@ public partial class PageToolsDirectLink
         }
 
         _hostStartPending = true;
+        TextHostPort.IsReadOnly = true;
         try
         {
             // Mirror the currently selected PCL profile for compatibility metadata.
@@ -330,10 +322,7 @@ public partial class PageToolsDirectLink
             EnsureLanExpireTimerRunning();
             if (_lanListenCts is null)
                 StartLanListener();
-            if (_lastLanWorld is { } detectedWorld &&
-                detectedWorld.Port == mcPort &&
-                DateTimeOffset.UtcNow - detectedWorld.LastSeenUtc <= LanWorldExpireTimeout)
-                _hostSession.SetLanServerAvailability(mcPort, available: true);
+            RefreshLanWorld(targetChanged: true);
 
             LabHostAuthMode.Text = (requireOnlineAuth
                 ? "房主 PCL 当前选择在线/外置账户。"
@@ -354,7 +343,12 @@ public partial class PageToolsDirectLink
         {
             HintService.Hint($"开房失败：{ex.Message}", HintType.Error);
         }
-        finally { _hostStartPending = false; }
+        finally
+        {
+            _hostStartPending = false;
+            TextHostPort.IsReadOnly = false;
+            if (!IsLoaded && _hostSession is null) StopLanListener();
+        }
     }
 
     private async Task StopHostAsync()

@@ -2,31 +2,28 @@ using System;
 using System.IO;
 using System.Linq;
 using FluentValidation;
-using FluentValidation.Results;
 using PCL.Core.Utils.Exts;
 
 namespace PCL.Core.Utils.Validate;
 
-public class FileNameValidator(
-    string? parentFolder = null,
-    bool ignoreCase = true,
-    bool useMinecraftCharCheck = true,
-    bool requireParentFolderExists = true)
-    : FileSystemValidator
+public class FileNameValidator : FileSystemValidator
 {
-    public bool UseMinecraftCharCheck { get; set; } = useMinecraftCharCheck;
-    public bool IgnoreCase { get; set; } = ignoreCase;
-    public string? ParentFolder { get; set; } = parentFolder;
-    public bool RequireParentFolderExists { get; set; } = requireParentFolderExists;
-
-    private bool? _isParentFolderExists;
+    public bool UseMinecraftCharCheck { get; set; }
+    public bool IgnoreCase { get; set; }
+    public string? ParentFolder { get; set; }
+    public bool RequireParentFolderExists { get; set; }
 
     public FileNameValidator() : this(null)
     {
     }
 
-    private void _BuildRules()
+    public FileNameValidator(string? parentFolder = null, bool ignoreCase = true,
+        bool useMinecraftCharCheck = true, bool requireParentFolderExists = true)
     {
+        ParentFolder = parentFolder;
+        IgnoreCase = ignoreCase;
+        UseMinecraftCharCheck = useMinecraftCharCheck;
+        RequireParentFolderExists = requireParentFolderExists;
         RuleFor(x => x)
             .Must(x => !string.IsNullOrWhiteSpace(x)).WithMessage("输入内容不能为空！")
             .Must(x => !x.StartsWith(' ')).WithMessage("文件名不能以空格开头！")
@@ -49,26 +46,19 @@ public class FileNameValidator(
                 }
             })
             .Must(x => !x.IsMatch(RegexPatterns.Ntfs83FileName)).WithMessage("文件名不能包含这一特殊格式！")
-            .Must(x =>
+            .Custom((x, context) =>
             {
-                if (ParentFolder is null) return true;
+                if (ParentFolder is null) return;
                 
                 var dirInfo = new DirectoryInfo(ParentFolder);
-                if (dirInfo.Exists)
+                if (!dirInfo.Exists)
                 {
-                    return !dirInfo.EnumerateFiles().Select(f => f.Name).Contains(x,
-                        IgnoreCase ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+                    if (RequireParentFolderExists) context.AddFailure($"父文件夹不存在：{ParentFolder}");
+                    return;
                 }
-
-                _isParentFolderExists = false;
-                return !RequireParentFolderExists;
-
-            }).WithMessage(_isParentFolderExists is not null ? $"父文件夹不存在：{ParentFolder}" : "不可与现有文件重名！");
-    }
-
-    protected override bool PreValidate(ValidationContext<string> context, ValidationResult result)
-    {
-        _BuildRules();
-        return base.PreValidate(context, result);
+                if (dirInfo.EnumerateFiles().Select(f => f.Name).Contains(x,
+                        IgnoreCase ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal))
+                    context.AddFailure("不可与现有文件重名！");
+            });
     }
 }

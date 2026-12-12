@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Net.WebSockets;
 using System.Threading;
 using System.Threading.Tasks;
+using PCL.Core.App.Localization;
 using PCL.Core.Logging;
 
 namespace PCL.Core.App.Lunar.Social;
@@ -446,7 +447,7 @@ public sealed class LunarSocialClient : IAsyncDisposable
     {
         var socket = _socket;
         if (socket is null || socket.State != WebSocketState.Open)
-            throw new LunarSocialException("还没连上 Lunar 后端");
+            throw new LunarSocialException(Lang.Text("Lunar.Social.NeedConnect"));
 
         var requestId = Interlocked.Increment(ref _requestCounter).ToString();
         var waiter = new TaskCompletionSource<byte[]>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -461,6 +462,11 @@ public sealed class LunarSocialClient : IAsyncDisposable
             timeout.CancelAfter(RpcTimeout);
             await using var registration = timeout.Token.Register(() => waiter.TrySetCanceled()).ConfigureAwait(false);
             return await waiter.Task.ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is WebSocketException or InvalidOperationException)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            throw new LunarSocialException(Lang.Text("Lunar.Social.NeedConnect"), ex);
         }
         finally
         {

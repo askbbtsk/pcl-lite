@@ -167,7 +167,7 @@
                                                  ValidatedTextChanged="TextVersionMemory_OnChanged"
                                                  ToolTip="{DynamicResource Lunar.Setup.OverrideDesc}">
                                     <local:MyTextBox.ValidateRules>
-                                        <val:IntValidator Min="512" Max="131072" />
+                                        <val:IntValidator Min="512" Max="131072" AllowEmpty="True" />
                                     </local:MyTextBox.ValidateRules>
                                 </local:MyTextBox>
                             </Border>

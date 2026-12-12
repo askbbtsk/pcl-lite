@@ -27,6 +27,8 @@ internal static partial class Program
             if (row.Status != "Downloading 45%" || row.ProgressWidth != width)
                 throw new InvalidDataException("Returning to Bedrock overwrites an active download's row state.");
             CheckBedrockActiveRows(entry, row);
+            if (Directory.Exists(directory))
+                throw new InvalidDataException("Browsing Bedrock versions created the download directory.");
 
             var file = new DownloadFile(["http://127.0.0.1/fixture"], Path.Combine(directory, "fixture.appx"))
                 { TotalSize = 1000, DownloadedBytes = 0, State = NetState.Downloading };

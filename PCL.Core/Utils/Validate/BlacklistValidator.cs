@@ -1,19 +1,19 @@
 using System.Collections.Generic;
 using FluentValidation;
-using FluentValidation.Results;
 
 namespace PCL.Core.Utils.Validate;
 
-public class BlacklistValidator(List<string> contains) : AbstractValidator<string>
+public class BlacklistValidator : AbstractValidator<string>
 {
-    public List<string> Blacklist { get; set; } = contains;
+    public List<string> Blacklist { get; set; }
 
     public BlacklistValidator() : this([])
     {
     }
 
-    private void _BuildRules()
+    public BlacklistValidator(List<string> contains)
     {
+        Blacklist = contains;
         RuleFor(x => x)
             .Custom((input, context) =>
             {
@@ -27,9 +27,4 @@ public class BlacklistValidator(List<string> contains) : AbstractValidator<strin
             });
     }
 
-    protected override bool PreValidate(ValidationContext<string> context, ValidationResult result)
-    {
-        _BuildRules();
-        return base.PreValidate(context, result);
-    }
 }

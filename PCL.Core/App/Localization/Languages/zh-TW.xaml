@@ -3883,7 +3883,7 @@ Release 發布時間：{2}
     <sys:String x:Key="Lunar.Setup.MaxMemoryDesc">低於 512 會被抬到 512，上限 131072。</sys:String>
     <sys:String x:Key="Lunar.Setup.MemoryCustom">這個值只用於 PCL 啟動的 Lunar，不會改到 Lunar 啟動器自己的設定。</sys:String>
     <sys:String x:Key="Lunar.Setup.MemoryFromLunar">目前沿用 Lunar 啟動器裡的 {0} MB。在這裡改只影響 PCL，不會寫回 Lunar 啟動器。</sys:String>
-    <sys:String x:Key="Lunar.Setup.MemoryNoNative">沒讀到 Lunar 啟動器的設定（沒裝，或者沒在那邊調過記憶體），先用內建預設 3072 MB。</sys:String>
+    <sys:String x:Key="Lunar.Setup.MemoryNoNative">找不到 Lunar 啟動器的記憶體設定。</sys:String>
     <sys:String x:Key="Lunar.Setup.Jvm">附加 JVM 參數</sys:String>
     <sys:String x:Key="Lunar.Setup.JvmHint">例如 -XX:+UseG1GC</sys:String>
     <sys:String x:Key="Lunar.Setup.JvmDesc">拼在官方參數之後，重複的以這裡為準。</sys:String>

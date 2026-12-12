@@ -3942,7 +3942,7 @@ This corroborates the current asset against the Release record; it does not veri
     <sys:String x:Key="Lunar.Setup.MaxMemoryDesc">Clamped to 512–131072.</sys:String>
     <sys:String x:Key="Lunar.Setup.MemoryCustom">Used only when PCL launches Lunar; the Lunar launcher's own setting is left untouched.</sys:String>
     <sys:String x:Key="Lunar.Setup.MemoryFromLunar">Currently using {0} MB from the Lunar launcher. Editing here affects PCL only and is not written back.</sys:String>
-    <sys:String x:Key="Lunar.Setup.MemoryNoNative">No Lunar launcher settings found (not installed, or memory never changed) — using the built-in 3072 MB.</sys:String>
+    <sys:String x:Key="Lunar.Setup.MemoryNoNative">No memory setting found in the Lunar launcher.</sys:String>
     <sys:String x:Key="Lunar.Setup.Jvm">Extra JVM args</sys:String>
     <sys:String x:Key="Lunar.Setup.JvmHint">e.g. -XX:+UseG1GC</sys:String>
     <sys:String x:Key="Lunar.Setup.JvmDesc">Appended after official args; later ones win.</sys:String>

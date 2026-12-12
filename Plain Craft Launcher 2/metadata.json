@@ -1,10 +1,10 @@
 {
   "name": "PCL Lite",
   "version": {
-    "base": "1.8.1",
+    "base": "1.8.2",
     "upstream": "2.12.1",
-    "suffix": "hotfix-11",
-    "code": 141
+    "suffix": "",
+    "code": 142
   },
   "licenses": [
     {

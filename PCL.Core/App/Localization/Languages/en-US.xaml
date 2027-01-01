@@ -1171,7 +1171,6 @@
     <sys:String x:Key="Instance.Resource.Datapack.Empty.Title">No data packs installed</sys:String>
     <sys:String x:Key="Instance.Resource.Datapack.ExportInfo.ToolTip">Export detailed data pack info</sys:String>
     <sys:String x:Key="Instance.Resource.Datapack.Loading">Loading data pack list</sys:String>
-    <sys:String x:Key="Instance.Resource.Delete.Failed">Deletion failed due to file being in use. Please try closing any running games and try again!</sys:String>
     <sys:String x:Key="Instance.Resource.Delete.PermanentMultiple">Permanently deleted {0} items!</sys:String>
     <sys:String x:Key="Instance.Resource.Delete.PermanentSingle">Permanently deleted {0}!</sys:String>
     <sys:String x:Key="Instance.Resource.Delete.RecycleMultiple">Moved {0} items to the recycle bin!</sys:String>
@@ -1180,7 +1179,7 @@
     <sys:String x:Key="Instance.Resource.DownloadNew">Download new</sys:String>
     <sys:String x:Key="Instance.Resource.Ed.FileConflict">File conflict</sys:String>
     <sys:String x:Key="Instance.Resource.Ed.FileConflict.Message">There are currently two mod files (enabled and disabled):&#xA; - {0}&#xA; - {1}&#xA;&#xA;These two files have different content.&#xA;You must manually delete or rename one of them before proceeding.</sys:String>
-    <sys:String x:Key="Instance.Resource.Ed.ToggleFailed">Mod status toggle failed. Please try closing any running games and try again!</sys:String>
+    <sys:String x:Key="Instance.Resource.Ed.ToggleFailed">Could not change the mod state.</sys:String>
     <sys:String x:Key="Instance.Resource.Empty.Description">You can install resources from previously downloaded files.&#xA;If you have already installed resources, the instance isolation setting may be incorrect. Please adjust it in the settings.</sys:String>
     <sys:String x:Key="Instance.Resource.Empty.DescriptionWithDownload">You can download new resources or install from previously downloaded files.&#xA;If you have already installed resources, the instance isolation setting may be incorrect. Please adjust it in the settings.</sys:String>
     <sys:String x:Key="Instance.Resource.Empty.Title">No resources installed</sys:String>
@@ -1208,7 +1207,8 @@
     <sys:String x:Key="Instance.Resource.Mod.JarInJar.Entry.ToolTip">View mod dependencies, missing prerequisites and bundled (Jar-in-Jar) structure</sys:String>
     <sys:String x:Key="Instance.Resource.Mod.JarInJar.Message">An overview of dependencies and bundled structure between mods. Disabling or deleting a mod will warn about affected dependencies.</sys:String>
     <sys:String x:Key="Instance.Resource.Mod.JarInJar.ParsePending.Title">Mod index is incomplete</sys:String>
-    <sys:String x:Key="Instance.Resource.Mod.JarInJar.ParsePending.Message">Some nested mod relationships have not been indexed, so disabling or deleting mods may miss related dependencies. Continuing will first create the missing index. You can cancel; the original operation runs only after indexing finishes.</sys:String>
+    <sys:String x:Key="Instance.Resource.Mod.JarInJar.ParsePending.Message">If you skip indexing, disabling or deleting mods may miss nested dependencies.</sys:String>
+    <sys:String x:Key="Instance.Resource.Mod.JarInJar.ParsePending.Skip">Skip indexing</sys:String>
     <sys:String x:Key="Instance.Resource.Mod.JarInJar.Empty.Title">No mod relations to analyze</sys:String>
     <sys:String x:Key="Instance.Resource.Mod.JarInJar.Empty.Message">None of this instance's mods declare dependencies or bundle other mods, or the mod list has not finished loading.</sys:String>
     <sys:String x:Key="Instance.Resource.Mod.JarInJar.Section.Warnings">Warnings</sys:String>

@@ -26,7 +26,17 @@ public static class ModBedrockDownload
 {
     internal sealed class DownloadCanceledException(string message) : OperationCanceledException(message);
 
-    private static IReadOnlyList<BedrockVersionEntry> _cache = [];
+    private static volatile IReadOnlyList<BedrockVersionEntry> _cache = [];
+    private static readonly object CacheGate = new();
+    private static long _request;
+
+    internal static string NormalizeDirectory(string path)
+    {
+        path = path.Trim();
+        // 旧版保存盘符时删掉了根目录的分隔符。
+        return path.Length == 2 && char.IsAsciiLetter(path[0]) && path[1] == ':'
+            ? path + Path.DirectorySeparatorChar : Path.TrimEndingDirectorySeparator(path);
+    }
 
     public static string RootDirectory
     {
@@ -35,7 +45,7 @@ public static class ModBedrockDownload
             var custom = Config.Launch.BedrockDownloadDirectory;
             return string.IsNullOrWhiteSpace(custom)
                 ? Path.Combine(Paths.SharedLocalData, "Bedrock")
-                : custom.Trim();
+                : NormalizeDirectory(custom);
         }
     }
     public static string PackagesDirectory => Path.Combine(RootDirectory, "packages");
@@ -51,9 +61,14 @@ public static class ModBedrockDownload
     {
         if (!force && _cache.Count > 0) return _cache;
 
-        _cache = await BedrockVersionCatalog.FetchAsync(token).ConfigureAwait(false);
-        ModBase.Log($"[Bedrock] 版本列表已更新，共 {_cache.Count} 条");
-        return _cache;
+        long request;
+        lock (CacheGate) request = ++_request;
+        var entries = await BedrockVersionCatalog.FetchAsync(token).ConfigureAwait(false);
+        lock (CacheGate)
+        {
+            if (request == _request) _cache = entries;
+        }
+        return entries;
     }
 
     /// <summary>这个版本的原包是否已经在本地。</summary>

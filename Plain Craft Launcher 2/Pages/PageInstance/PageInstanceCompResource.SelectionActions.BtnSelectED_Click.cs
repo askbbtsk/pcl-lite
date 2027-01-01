@@ -56,8 +56,8 @@ public partial class PageInstanceCompResource
     {
         // 在弹出任何模态框之前捕获 Shift（永久删除意图），否则选完档位时 Shift 多半已松开
         var isShiftPressed = Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift);
-        if (!_ConfirmCascadeReady()) return;
         var list = modList.ToList();
+        if (list.Count == 0 || !_ConfirmCascadeReady()) return;
         var affected = _JijFindAffected(list);
         if (affected.Count > 0)
         {
@@ -84,26 +84,29 @@ public partial class PageInstanceCompResource
     private bool _ConfirmCascadeReady()
     {
         if (currentCompType != ModComp.CompType.Mod || ModLocalComp.CompJijResolved) return true;
-        if (ModMain.MyMsgBox(
-            Lang.Text("Instance.Resource.Mod.JarInJar.ParsePending.Message"),
-            Lang.Text("Instance.Resource.Mod.JarInJar.ParsePending.Title"),
-            Lang.Text("Common.Action.Continue"), Lang.Text("Common.Action.Cancel"), isWarn: true) != 1)
-            return false;
-
-        // Resolve on bounded foreground workers while the native dialog pumps the dispatcher.
         var output = ModLocalComp.compResourceListLoader.output;
         if (output is null) return false;
         var instance = PageInstanceLeft.McInstance;
         if (instance is null) return false;
         var generation = ModLocalComp.CurrentJijGeneration;
-        var completed = NativeWorkDialog.Run(Lang.Text("Instance.Resource.Mod.JarInJar.ParsePending.Title"),
+        bool IsCurrent() => IsLoaded && ReferenceEquals(instance, PageInstanceLeft.McInstance)
+            && ReferenceEquals(output, ModLocalComp.compResourceListLoader.output);
+        var choice = ModMain.MyMsgBox(
             Lang.Text("Instance.Resource.Mod.JarInJar.ParsePending.Message"),
+            Lang.Text("Instance.Resource.Mod.JarInJar.ParsePending.Title"),
+            Lang.Text("Setup.GameManage.ModIndex.Create"), Lang.Text("Common.Action.Cancel"),
+            Lang.Text("Instance.Resource.Mod.JarInJar.ParsePending.Skip"), isWarn: true);
+        if (!IsCurrent() || generation != ModLocalComp.CurrentJijGeneration) return false;
+        if (choice == 3) return true; // Continue with the dependencies already known to _JijFindAffected.
+        if (choice != 1) return false;
+        var completed = NativeWorkDialog.Run(Lang.Text("Setup.GameManage.ModIndex.Create"),
+            Lang.Text("Setup.GameManage.ModIndex.Working", instance.Name),
             (token, progress) => ModLocalComp.ResolveJijForCurrentOutputAsync(output, instance.PathInstance, generation, token, progress),
-            () => IsLoaded && ReferenceEquals(instance, PageInstanceLeft.McInstance)
-                && ReferenceEquals(output, ModLocalComp.compResourceListLoader.output));
+            IsCurrent);
+        if (!IsCurrent() || ModLocalComp.CurrentJijGeneration != generation + 1) return false;
         ModMain.frmInstanceModJarInJar?.OnJijResolved();
         if (!completed)
-            HintService.Hint(Lang.Text("Instance.Resource.Ed.ToggleFailed"), HintType.Error);
+            HintService.Hint(Lang.Text("Setup.GameManage.ModIndex.Incomplete"), HintType.Info);
         return completed;
     }
 
@@ -162,7 +165,6 @@ public partial class PageInstanceCompResource
                 }
                 if (!resolved)
                 {
-                    HintService.Hint(Lang.Text("Instance.Resource.Ed.ToggleFailed"), HintType.Error);
                     isSuccessful = false;
                     continue;
                 }
@@ -559,7 +561,6 @@ public partial class PageInstanceCompResource
             RefreshBars();
             if (!isSuccessful)
             {
-                HintService.Hint(Lang.Text("Instance.Resource.Delete.Failed"), HintType.Error);
                 ReloadCompFileList(true);
             }
             else if (PanList.Children.Count == 0)

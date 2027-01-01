@@ -1,0 +1,74 @@
+[
+  {
+    "SourcePath": "Plain Craft Launcher 2/Modules/Minecraft/ModBedrockDownload.cs",
+    "Sha256": "4178A4BCC2C50222DC00CB7F1C20CE3A0EEB7892B7489E9496FE8DB9EC7078C6",
+    "Members": [
+      "PCL.ModBedrockDownload::FieldDeclaration::_cache",
+      "PCL.ModBedrockDownload::MethodDeclaration::DownloadWithLoaderAsync(BedrockVersionEntry entry, string url,\n        Action<double>? onProgress = null, CancellationToken token = default)",
+      "PCL.ModBedrockDownload::MethodDeclaration::GetPackagePath(BedrockVersionEntry entry)",
+      "PCL.ModBedrockDownload::MethodDeclaration::IsDownloaded(BedrockVersionEntry entry)",
+      "PCL.ModBedrockDownload::MethodDeclaration::LoadAsync(bool force = false,\n        CancellationToken token = default)",
+      "PCL.ModBedrockDownload::MethodDeclaration::VerifyMd5(string path, string expected)",
+      "PCL.ModBedrockDownload::PropertyDeclaration::RootDirectory"
+    ],
+    "Reason": "Preserve drive roots and reject stale catalog cache writes while retaining package verification and loader progress."
+  },
+  {
+    "SourcePath": "Plain Craft Launcher 2/Modules/Minecraft/ModBedrockRuntime.cs",
+    "Sha256": "2F4FAE58E1C9CE2F7D527CD52AEA72FC333578D909FC4A240758F4BDAA004351",
+    "Members": [
+      "PCL.ModBedrockRuntime::MethodDeclaration::GetConfiguredDirectories()",
+      "PCL.ModBedrockRuntime::MethodDeclaration::Refresh(bool force = false)",
+      "PCL.ModBedrockRuntime::PropertyDeclaration::DetailText",
+      "PCL.ModBedrockRuntime::PropertyDeclaration::StatusText"
+    ],
+    "Reason": "Apply only the newest detection for the configured roots and show independent installation progress over the underlying launch status."
+  },
+  {
+    "SourcePath": "Plain Craft Launcher 2/Pages/PageBedrock/PageBedrockDownload.xaml.cs",
+    "Sha256": "EF1CB0BFBB238A170E10B93CEA88BDEDAF1AEC0F9F023B9466D6DE0A455E328B",
+    "Members": [
+      "PCL.PageBedrockDownload+ExtractProgressReporter::MethodDeclaration::Flush()",
+      "PCL.PageBedrockDownload+VersionView::MethodDeclaration::CheckInstalled(BedrockVersionEntry entry)",
+      "PCL.PageBedrockDownload+VersionView::MethodDeclaration::RefreshState()",
+      "PCL.PageBedrockDownload+VersionView::PropertyDeclaration::ActionText",
+      "PCL.PageBedrockDownload+VersionView::PropertyDeclaration::IsBusy",
+      "PCL.PageBedrockDownload::MethodDeclaration::ApplyFilter()",
+      "PCL.PageBedrockDownload::MethodDeclaration::BtnAction_Click(object sender, MouseButtonEventArgs e)",
+      "PCL.PageBedrockDownload::MethodDeclaration::BtnChooseDir_Click(object sender, MouseButtonEventArgs e)",
+      "PCL.PageBedrockDownload::MethodDeclaration::DescribeError(Exception ex)",
+      "PCL.PageBedrockDownload::MethodDeclaration::RefreshDirectoryLabel()",
+      "PCL.PageBedrockDownload::MethodDeclaration::ReloadAsync(bool force = false)"
+    ],
+    "RemovedMembers": [
+      "PCL.PageBedrockDownload+ExtractProgressReporter::ConstructorDeclaration::.ctor(VersionView view, string versionKey)",
+      "PCL.PageBedrockDownload::FieldDeclaration::_busy",
+      "PCL.PageBedrockDownload::MethodDeclaration::BtnDeveloperMode_Click(object sender, MouseButtonEventArgs e)",
+      "PCL.PageBedrockDownload::MethodDeclaration::Install(VersionView view, string packagePath)"
+    ],
+    "Reason": "Keep per-version downloads, bind extraction to its own progress session, refresh local state before network reload and reject incomplete UWP installs. ThemeSmoke covers roots, package state and concurrent progress."
+  },
+  {
+    "SourcePath": "Plain Craft Launcher 2/Pages/PageBedrock/PageBedrockLaunch.xaml.cs",
+    "Sha256": "79E63DD567B978FF9CBE2475515AE2E523547A3998044D5ED4DEAE55CBF6DF9F",
+    "Members": [
+      "PCL.PageBedrockLaunch::ConstructorDeclaration::.ctor()",
+      "PCL.PageBedrockLaunch::MethodDeclaration::Bind(bool force = false)",
+      "PCL.PageBedrockLaunch::MethodDeclaration::BtnAddFolder_Click(object sender, MouseButtonEventArgs e)",
+      "PCL.PageBedrockLaunch::MethodDeclaration::BtnStop_Click(object sender, MouseButtonEventArgs e)"
+    ],
+    "Reason": "Preserve launch page binding and stop behavior, normalize added folders and force detection after changing roots."
+  },
+  {
+    "SourcePath": "Plain Craft Launcher 2/Pages/PageInstance/PageInstanceCompResource.SelectionActions.BtnSelectED_Click.cs",
+    "Sha256": "302DCAB77D72393E74F2E24C9B5E2C7E59C4550FD5B8545B6F828786D4C6D87B",
+    "Members": [
+      "PCL.PageInstanceCompResource::MethodDeclaration::DeleteMods(IEnumerable<ModLocalComp.LocalCompFile> modList)",
+      "PCL.PageInstanceCompResource::MethodDeclaration::DeleteModsCore(IEnumerable<ModLocalComp.LocalCompFile> modList, bool isShiftPressed)",
+      "PCL.PageInstanceCompResource::MethodDeclaration::EDModsCore(IEnumerable<ModLocalComp.LocalCompFile> modList, bool isEnable)",
+      "PCL.PageInstanceCompResource::MethodDeclaration::UpdateResource(IEnumerable<ModLocalComp.LocalCompFile> modList)",
+      "PCL.PageInstanceCompResource::MethodDeclaration::_ConfirmCascadeReady()"
+    ],
+    "Reason": "Snapshot selection before prompting, distinguish skipped or incomplete indexing from file errors, and retain known dependency checks and actual operation diagnostics."
+  }
+]

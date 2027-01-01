@@ -1171,7 +1171,6 @@
     <sys:String x:Key="Instance.Resource.Datapack.Empty.Title">尚未安装数据包</sys:String>
     <sys:String x:Key="Instance.Resource.Datapack.ExportInfo.ToolTip">导出详细的数据包信息</sys:String>
     <sys:String x:Key="Instance.Resource.Datapack.Loading">正在加载数据包列表</sys:String>
-    <sys:String x:Key="Instance.Resource.Delete.Failed">由于文件被占用，删除失败，请尝试关闭正在运行的游戏后再试！</sys:String>
     <sys:String x:Key="Instance.Resource.Delete.PermanentMultiple">已彻底删除 {0} 个项目！</sys:String>
     <sys:String x:Key="Instance.Resource.Delete.PermanentSingle">已彻底删除 {0}！</sys:String>
     <sys:String x:Key="Instance.Resource.Delete.RecycleMultiple">已将 {0} 个项目删除到回收站！</sys:String>
@@ -1180,7 +1179,7 @@
     <sys:String x:Key="Instance.Resource.DownloadNew">下载新资源</sys:String>
     <sys:String x:Key="Instance.Resource.Ed.FileConflict">存在文件冲突</sys:String>
     <sys:String x:Key="Instance.Resource.Ed.FileConflict.Message">目前同时存在启用和禁用的两个模组文件：&#xA; - {0}&#xA; - {1}&#xA;&#xA;注意，这两个文件的内容并不相同。&#xA;在手动删除或重命名其中一个文件后，才能继续操作。</sys:String>
-    <sys:String x:Key="Instance.Resource.Ed.ToggleFailed">由于文件被占用，模组的状态切换失败，请尝试关闭正在运行的游戏后再试！</sys:String>
+    <sys:String x:Key="Instance.Resource.Ed.ToggleFailed">未能切换模组状态。</sys:String>
     <sys:String x:Key="Instance.Resource.Empty.Description">你可以从已经下载好的文件安装资源。&#xA;如果你已经安装了资源，可能是实例隔离设置有误，请在设置中调整实例隔离选项。</sys:String>
     <sys:String x:Key="Instance.Resource.Empty.DescriptionWithDownload">你可以下载新的资源，也可以从已经下载好的文件安装资源。&#xA;如果你已经安装了资源，可能是实例隔离设置有误，请在设置中调整实例隔离选项。</sys:String>
     <sys:String x:Key="Instance.Resource.Empty.Title">尚未安装资源</sys:String>
@@ -1208,7 +1207,8 @@
     <sys:String x:Key="Instance.Resource.Mod.JarInJar.Entry.ToolTip">查看模组的依赖关系、缺失前置与内嵌（Jar-in-Jar）结构</sys:String>
     <sys:String x:Key="Instance.Resource.Mod.JarInJar.Message">这里概览模组间的依赖关系与内嵌结构。禁用或删除模组时会提示受影响的依赖项。</sys:String>
     <sys:String x:Key="Instance.Resource.Mod.JarInJar.ParsePending.Title">模组索引尚未完成</sys:String>
-    <sys:String x:Key="Instance.Resource.Mod.JarInJar.ParsePending.Message">部分内嵌模组关系尚未建立完整索引，禁用或删除时可能遗漏相关依赖。继续将先创建缺失索引，可随时取消；完成后再执行原操作。</sys:String>
+    <sys:String x:Key="Instance.Resource.Mod.JarInJar.ParsePending.Message">跳过索引后，禁用或删除模组时可能遗漏内嵌依赖。</sys:String>
+    <sys:String x:Key="Instance.Resource.Mod.JarInJar.ParsePending.Skip">跳过索引</sys:String>
     <sys:String x:Key="Instance.Resource.Mod.JarInJar.Empty.Title">没有可分析的模组关系</sys:String>
     <sys:String x:Key="Instance.Resource.Mod.JarInJar.Empty.Message">当前实例的模组均无依赖声明或内嵌模组，或模组列表尚未加载完成。</sys:String>
     <sys:String x:Key="Instance.Resource.Mod.JarInJar.Section.Warnings">警告</sys:String>

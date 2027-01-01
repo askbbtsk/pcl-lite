@@ -13,9 +13,16 @@ internal static partial class Program
     private static void CheckBedrockDownloads()
     {
         var directory = Path.Combine(Path.GetTempPath(), "pcl-bedrock-ui-" + Guid.NewGuid().ToString("N"));
-        Config.Launch.BedrockDownloadDirectory = directory;
+        var previous = Config.Launch.BedrockDownloadDirectory;
         try
         {
+            foreach (var rootPath in new[] { @"E:\", "E:" })
+            {
+                Config.Launch.BedrockDownloadDirectory = rootPath;
+                if (ModBedrockDownload.RootDirectory != @"E:\")
+                    throw new InvalidDataException("Bedrock drive root became a drive-relative path.");
+            }
+            Config.Launch.BedrockDownloadDirectory = directory;
             var entry = new BedrockVersionEntry("1.21-test", "1.21", "Release",
                 BedrockPackageKind.Uwp, "", "x64", "", "");
             var row = new PageBedrockDownload.VersionView(entry);
@@ -29,6 +36,27 @@ internal static partial class Program
             CheckBedrockActiveRows(entry, row);
             if (Directory.Exists(directory))
                 throw new InvalidDataException("Browsing Bedrock versions created the download directory.");
+
+            var package = ModBedrockUwp.GetVersionDirectory(ModBedrockDownload.ExtractedDirectory, entry.Key);
+            var inner = Directory.CreateDirectory(Path.Combine(package, "inner")).FullName;
+            var local = new PageBedrockDownload.VersionView(entry);
+            void CheckLocal(bool installed)
+            {
+                local.RefreshState();
+                if (local.Installed != installed || local.CanStart == installed)
+                    throw new InvalidDataException("Incorrect Bedrock installation state: " + local.Status);
+            }
+            CheckLocal(false);
+            File.WriteAllText(Path.Combine(inner, "AppxManifest.xml"), "<Package />");
+            CheckLocal(false);
+            File.WriteAllText(Path.Combine(inner, BedrockService.ExecutableName), "fixture");
+            CheckLocal(true);
+            Config.Launch.BedrockDownloadDirectory = Path.Combine(directory, "other");
+            CheckLocal(false);
+            Config.Launch.BedrockDownloadDirectory = directory;
+            File.WriteAllText(Path.Combine(package, ModBedrockInstaller.PendingInstallMarker), "");
+            CheckLocal(false);
+            CheckBedrockInstallProgress();
 
             var file = new DownloadFile(["http://127.0.0.1/fixture"], Path.Combine(directory, "fixture.appx"))
                 { TotalSize = 1000, DownloadedBytes = 0, State = NetState.Downloading };
@@ -59,8 +87,36 @@ internal static partial class Program
         }
         finally
         {
-            Config.Launch.BedrockDownloadDirectory = "";
+            Config.Launch.BedrockDownloadDirectory = previous;
             if (Directory.Exists(directory)) Directory.Delete(directory, true);
+        }
+    }
+
+    private static void CheckBedrockInstallProgress()
+    {
+        var type = typeof(ModBedrockRuntime).GetNestedType("InstallProgress", BindingFlags.NonPublic)!;
+        var create = type.GetConstructor(PrivateInstance, null, [typeof(string)], null)!;
+        var update = type.GetMethod("Update", PrivateInstance)!;
+        var previous = ModBedrockRuntime.DetailText;
+        using (var second = StartSecond(out var first))
+        {
+            using (first)
+            {
+                update.Invoke(first, ["Installing", "A 40%"]);
+                update.Invoke(second, ["Installing", "B 70%"]);
+                if (ModBedrockRuntime.DetailText != "A 40%")
+                    throw new InvalidDataException("A concurrent install overwrote the active progress.");
+            }
+            if ((bool)update.Invoke(first, ["Installing", "A 99% "])! || ModBedrockRuntime.DetailText != "B 70%")
+                throw new InvalidDataException("Late progress overwrote the next install.");
+        }
+        if (ModBedrockRuntime.DetailText != previous)
+            throw new InvalidDataException("Bedrock install status remained after completion.");
+
+        IDisposable StartSecond(out IDisposable first)
+        {
+            first = (IDisposable)create.Invoke(["A"]);
+            return (IDisposable)create.Invoke(["B"]);
         }
     }
 

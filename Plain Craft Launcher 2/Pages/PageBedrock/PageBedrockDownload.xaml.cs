@@ -34,6 +34,7 @@ public partial class PageBedrockDownload
     private readonly ObservableCollection<VersionView> _views = [];
     private IReadOnlyList<BedrockVersionEntry> _all = [];
     private bool _isLoadedOnce;
+    private long _reloadRequest;
 
     public PageBedrockDownload()
     {
@@ -56,22 +57,26 @@ public partial class PageBedrockDownload
 
     private async Task ReloadAsync(bool force = false)
     {
+        var request = ++_reloadRequest;
         BtnRefresh.IsEnabled = false;
         LabStatus.Text = Lang.Text("Bedrock.Download.Status.Loading");
 
         try
         {
-            _all = await ModBedrockDownload.LoadAsync(force);
+            var entries = await ModBedrockDownload.LoadAsync(force);
+            if (request != _reloadRequest) return;
+            _all = entries;
             ApplyFilter();
         }
         catch (Exception ex)
         {
+            if (request != _reloadRequest) return;
             ModBase.Log(ex, "[Bedrock] 获取版本列表失败", ModBase.LogLevel.Normal);
             LabStatus.Text = Lang.Text("Bedrock.Download.Status.LoadFailed", ex.Message);
         }
         finally
         {
-            BtnRefresh.IsEnabled = true;
+            if (request == _reloadRequest) BtnRefresh.IsEnabled = true;
         }
     }
 
@@ -166,14 +171,14 @@ public partial class PageBedrockDownload
         var folder = SystemDialogs.SelectFolder(Lang.Text("Bedrock.Download.ChooseDir"));
         if (string.IsNullOrWhiteSpace(folder)) return;
 
-        Config.Launch.BedrockDownloadDirectory =
-            folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        Config.Launch.BedrockDownloadDirectory = ModBedrockDownload.NormalizeDirectory(folder);
 
         RefreshDirectoryLabel();
         HintService.Hint(
             Lang.Text("Bedrock.Download.DirChanged", ModBedrockDownload.RootDirectory),
             HintType.Success);
         // 目录换了，已下载 / 已安装状态要按新目录重算
+        ApplyFilter();
         _ = ReloadAsync(force: true);
         // 启动页的版本列表也扫的是这个目录
         ModBedrockRuntime.Refresh(force: true);
@@ -255,7 +260,9 @@ public partial class PageBedrockDownload
             }
 
             view.SetStatus(Lang.Text("Bedrock.Download.Status.Installing"));
-            var installedPath = await Task.Run(() => Install(view, packagePath));
+            string installedPath;
+            using (var progress = new ModBedrockRuntime.InstallProgress(view.Entry.Key))
+                installedPath = await Task.Run(() => Install(view, packagePath, progress));
 
             view.SetBusy(false);
             view.RefreshState();
@@ -316,15 +323,18 @@ public partial class PageBedrockDownload
     }
 
     /// <summary>按包形态安装。UWP 注册进系统，GDK 解包到独立目录。</summary>
-    private static string Install(VersionView view, string packagePath)
+    private static string Install(VersionView view, string packagePath, ModBedrockRuntime.InstallProgress progress)
     {
         var entry = view.Entry;
 
         if (entry.Kind == BedrockPackageKind.Uwp)
             return ModBedrockInstaller.InstallUwp(packagePath, entry.Key,
-                text => ModBase.RunInUi(() => view.SetStatus(text)));
+                text => ModBase.RunInUi(() =>
+                {
+                    if (progress.Update(text, entry.Key)) view.SetStatus(text);
+                }));
 
-        var reporter = new ExtractProgressReporter(view, entry.Key);
+        var reporter = new ExtractProgressReporter(view, progress);
         return ModBedrockInstaller.InstallGdk(packagePath, entry.Key,
             reporter.Report,
             preview: ModBedrockCik.IsPreviewChannel(entry.Channel));
@@ -343,6 +353,7 @@ public partial class PageBedrockDownload
     private sealed class ExtractProgressReporter
     {
         private readonly VersionView _view;
+        private readonly ModBedrockRuntime.InstallProgress _progress;
         private readonly string _versionKey;
         private readonly object _gate = new();
 
@@ -352,10 +363,11 @@ public partial class PageBedrockDownload
         private string? _pendingStatus;
         private string? _pendingDetail;
 
-        public ExtractProgressReporter(VersionView view, string versionKey)
+        public ExtractProgressReporter(VersionView view, ModBedrockRuntime.InstallProgress progress)
         {
             _view = view;
-            _versionKey = versionKey;
+            _progress = progress;
+            _versionKey = view.Entry.Key;
         }
 
         /// <summary>解包进度回调，可能在任意线程被调用。</summary>
@@ -401,12 +413,10 @@ public partial class PageBedrockDownload
                 _pendingDetail = null;
             }
 
-            if (status is null) return;
+            if (status is null || !_progress.Update(status, detail ?? _versionKey)) return;
 
             _view.SetProgress(percent);
             _view.SetStatus(status);
-            // 左栏状态卡片：标题是百分比，详情是当前文件名，两行都定高，不会把布局顶来顶去
-            ModBedrockRuntime.SetState(status, detail ?? _versionKey);
         }
     }
 
@@ -562,14 +572,16 @@ public partial class PageBedrockDownload
         {
             try
             {
-                return entry.Kind == BedrockPackageKind.Gdk
-                    ? ModBedrockGdk.IsInstalled(
-                        ModBedrockUwp.GetVersionDirectory(ModBedrockDownload.VersionsDirectory, entry.Key))
-                    : Directory.Exists(
-                        ModBedrockUwp.GetVersionDirectory(ModBedrockDownload.ExtractedDirectory, entry.Key)) &&
-                      !File.Exists(Path.Combine(
-                        ModBedrockUwp.GetVersionDirectory(ModBedrockDownload.ExtractedDirectory, entry.Key),
-                        ModBedrockInstaller.PendingInstallMarker));
+                if (entry.Kind == BedrockPackageKind.Gdk)
+                    return ModBedrockGdk.IsInstalled(
+                        ModBedrockUwp.GetVersionDirectory(ModBedrockDownload.VersionsDirectory, entry.Key));
+
+                var root = ModBedrockUwp.GetVersionDirectory(ModBedrockDownload.ExtractedDirectory, entry.Key);
+                return !File.Exists(Path.Combine(root, ModBedrockInstaller.PendingInstallMarker)) &&
+                       (HasPackage(root) || HasPackage(Path.Combine(root, "inner")));
+
+                static bool HasPackage(string path) => File.Exists(Path.Combine(path, "AppxManifest.xml")) &&
+                                                       File.Exists(Path.Combine(path, BedrockService.ExecutableName));
             }
             catch (Exception)
             {

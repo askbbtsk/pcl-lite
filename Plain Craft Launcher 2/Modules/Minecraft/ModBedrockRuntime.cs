@@ -37,10 +37,41 @@ public static class ModBedrockRuntime
     public static BedrockInstall? Current { get; private set; }
 
     /// <summary>状态标题，例如「已就绪」。</summary>
-    public static string StatusText { get; private set; } = Lang.Text("Bedrock.Launch.Detecting");
+    public static string StatusText { get => Installing.FirstOrDefault()?.Status ?? field; private set; } = Lang.Text("Bedrock.Launch.Detecting");
 
     /// <summary>状态详情，通常是版本名或错误原因。</summary>
-    public static string DetailText { get; private set; } = "";
+    public static string DetailText { get => Installing.FirstOrDefault()?.Detail ?? field; private set; } = "";
+
+    private static readonly List<InstallProgress> Installing = [];
+    private static long _detectRequest;
+
+    // UI 线程按开始顺序显示一个安装任务，其余任务保留各自的最新进度。
+    internal sealed class InstallProgress : IDisposable
+    {
+        internal string Status { get; private set; } = Lang.Text("Bedrock.Download.Status.Installing");
+        internal string Detail { get; private set; }
+
+        internal InstallProgress(string version)
+        {
+            Detail = version;
+            Installing.Add(this);
+            if (Installing.Count == 1) RaiseChanged();
+        }
+
+        internal bool Update(string status, string detail)
+        {
+            if (!Installing.Contains(this)) return false;
+            Status = status;
+            Detail = detail;
+            if (Installing[0] == this) RaiseChanged();
+            return true;
+        }
+
+        public void Dispose()
+        {
+            if (Installing.Remove(this)) RaiseChanged();
+        }
+    }
 
     private static bool _detecting;
 
@@ -55,10 +86,12 @@ public static class ModBedrockRuntime
     public static void Refresh(bool force = false)
     {
         if (_detecting && !force) return;
+        var request = ++_detectRequest;
+        var directories = GetConfiguredDirectories();
+        var versionsDirectory = ModBedrockDownload.VersionsDirectory;
         _detecting = true;
         SetState(Lang.Text("Bedrock.Launch.Detecting"), "");
 
-        var directories = GetConfiguredDirectories();
         Task.Run(() =>
         {
             IReadOnlyList<BedrockInstall> merged;
@@ -67,7 +100,7 @@ public static class ModBedrockRuntime
             {
                 var store = BedrockService.Detect(directories, out error);
                 // 下载页解包出来的 GDK 版本不向系统注册，只能自己扫目录
-                var downloaded = BedrockService.DetectDownloaded(ModBedrockDownload.VersionsDirectory);
+                var downloaded = BedrockService.DetectDownloaded(versionsDirectory);
                 merged = store
                     .Concat(downloaded)
                     .GroupBy(i => i.Id, StringComparer.OrdinalIgnoreCase)
@@ -78,43 +111,28 @@ public static class ModBedrockRuntime
             {
                 // 检测本身炸掉时不能把 _detecting 留在 true，否则后续刷新全部失效
                 ModBase.Log(ex, "[Bedrock] 检测已安装版本失败", ModBase.LogLevel.Normal);
-                merged = Installs;
+                merged = [];
                 error = ex.Message;
             }
 
             ModBase.RunInUi(() =>
             {
-                // 先放开标记，后面 SetState 触发的界面刷新才能看到「不在检测中」
+                if (request != _detectRequest) return;
                 _detecting = false;
-                try
-                {
-                    Installs = merged;
-                    Revision++;
+                Installs = merged;
+                Revision++;
+                var previousId = Current?.Id;
+                Current = merged.FirstOrDefault(i => string.Equals(i.Id, previousId, StringComparison.OrdinalIgnoreCase))
+                          ?? merged.FirstOrDefault();
 
-                    // 尽量保留原来选中的版本，失效则退回第一个
-                    var keep = Current is null
-                        ? null
-                        : merged.FirstOrDefault(i =>
-                            string.Equals(i.Id, Current.Id, StringComparison.OrdinalIgnoreCase));
-                    Current = keep ?? merged.FirstOrDefault();
-
-                    if (!string.IsNullOrWhiteSpace(error))
-                        SetState(Lang.Text("Bedrock.Launch.DetectFailed", error!), Current?.DisplayName ?? "");
-                    else if (merged.Count == 0)
-                        SetState(Lang.Text("Bedrock.Status.NotFound"), "");
-                    else
-                        SetState(
-                            BedrockService.IsRunning()
-                                ? Lang.Text("Bedrock.Launch.Running")
-                                : Lang.Text("Bedrock.Status.Ready"),
-                            Current?.DisplayName ?? "");
-                }
-                finally
-                {
-                    // 无论如何都要放开，否则后续刷新会被永久拦住
-                    _detecting = false;
-                    RaiseChanged();
-                }
+                if (!string.IsNullOrWhiteSpace(error))
+                    SetState(Lang.Text("Bedrock.Launch.DetectFailed", error!), Current?.DisplayName ?? "");
+                else if (merged.Count == 0)
+                    SetState(Lang.Text("Bedrock.Status.NotFound"), "");
+                else
+                    SetState(BedrockService.IsRunning()
+                        ? Lang.Text("Bedrock.Launch.Running")
+                        : Lang.Text("Bedrock.Status.Ready"), Current?.DisplayName ?? "");
             });
         });
     }
@@ -202,6 +220,7 @@ public static class ModBedrockRuntime
 
         return raw
             .Split(['\n', '\r', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(ModBedrockDownload.NormalizeDirectory)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
     }

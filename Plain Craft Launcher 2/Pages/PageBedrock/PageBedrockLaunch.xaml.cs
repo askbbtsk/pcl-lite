@@ -169,7 +169,7 @@ public partial class PageBedrockLaunch
         var folder = SystemDialogs.SelectFolder(Lang.Text("Bedrock.Launch.AddFolder"));
         if (string.IsNullOrWhiteSpace(folder)) return;
 
-        folder = folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        folder = ModBedrockDownload.NormalizeDirectory(folder);
         var directories = ModBedrockRuntime.GetConfiguredDirectories();
         if (directories.Any(x => string.Equals(x, folder, StringComparison.OrdinalIgnoreCase)))
         {
@@ -179,7 +179,7 @@ public partial class PageBedrockLaunch
 
         directories.Add(folder);
         Config.Launch.BedrockGdkDirectories = string.Join("\n", directories);
-        ModBedrockRuntime.Refresh();
+        ModBedrockRuntime.Refresh(force: true);
     }
 
     private void BtnOpenSaves_Click(object sender, MouseButtonEventArgs e)
